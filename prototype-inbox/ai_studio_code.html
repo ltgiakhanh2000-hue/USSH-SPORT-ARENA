@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USSH Virtual Sports Arena – Phase 2 Prototype</title>
+  <style>
+    :root {
+      --bg-glass: rgba(11, 19, 36, 0.72);
+      --border-glass: rgba(125, 211, 252, 0.28);
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #091120; color: var(--text-main); user-select: none; }
+    #renderCanvas { width: 100%; height: 100%; display: block; outline: none; cursor: grab; }
+    #renderCanvas:active { cursor: grabbing; }
+
+    .glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    }
+
+    .scoreboard-bar {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
+      display: flex; align-items: center; gap: 14px;
+      padding: 8px 18px; border-radius: 999px;
+    }
+    .team-score { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .score-num {
+      background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 2px 10px; border-radius: 8px; font-size: 16px; color: #7dd3fc; min-width: 30px; text-align: center;
+    }
+    .match-center { text-align: center; padding: 0 10px; border-left: 1px solid rgba(148,163,184,0.22); border-right: 1px solid rgba(148,163,184,0.22); }
+    .match-state { font-size: 10px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #38bdf8; }
+    .match-timer { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .hud-left {
+      position: fixed; top: 14px; left: 14px; z-index: 20;
+      border-radius: 16px; padding: 12px 14px; width: 295px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-title { font-size: 14px; font-weight: 800; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pill-status { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .zone-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 6px; line-height: 1.4; }
+    .cam-row { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.16); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .cam-label { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+
+    .hud-right {
+      position: fixed; top: 14px; right: 14px; z-index: 20;
+      display: flex; flex-direction: column; gap: 8px; width: 270px;
+    }
+    .dock-card { border-radius: 14px; padding: 10px 12px; }
+    .dock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .dock-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #94a3b8; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stack { display: flex; flex-direction: column; gap: 5px; }
+
+    button {
+      cursor: pointer; border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.75); color: #e2e8f0;
+      padding: 6px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    button:hover { background: rgba(51, 65, 85, 0.9); border-color: var(--accent-bright); transform: translateY(-1px); }
+    button.active { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; color: #fff; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35); }
+    button.warn { background: rgba(217, 119, 6, 0.22); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    button.warn:hover { background: rgba(217, 119, 6, 0.4); }
+    button.success { background: rgba(16, 185, 129, 0.25); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+
+    .bottom-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+      border-radius: 999px; padding: 7px 16px; display: flex; gap: 14px; align-items: center;
+      font-size: 11.5px; color: #cbd5e1; white-space: nowrap;
+    }
+    kbd {
+      background: rgba(51, 65, 85, 0.95); border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 5px; padding: 1px 6px; font-size: 10.5px; color: #fff; font-weight: 700; margin-right: 3px;
+    }
+
+    #interactPrompt {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 26; display: none;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; font-weight: 700;
+      padding: 8px 18px; border-radius: 999px; font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.45); animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.04); } }
+
+    #toastBox {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 35; display: none;
+      border-radius: 12px; padding: 10px 18px; font-size: 13px; max-width: 500px; text-align: center;
+      border: 1px solid var(--accent-bright);
+    }
+
+    #emoteModal, #sportModal {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+    }
+    .modal-box { border-radius: 18px; padding: 20px; width: 380px; max-width: 92vw; }
+    .modal-box h3 { font-size: 16px; color: #38bdf8; margin-bottom: 6px; }
+    .modal-box p { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+  </style>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <div class="scoreboard-bar glass">
+    <div class="team-score">
+      <span>USSH Xanh</span>
+      <span class="score-num" id="scoreHome">0</span>
+    </div>
+    <div class="match-center">
+      <div class="match-state" id="matchStateLabel">AVAILABLE · COURT A</div>
+      <div class="match-timer" id="matchTimerLabel">03:00</div>
+    </div>
+    <div class="team-score">
+      <span class="score-num" id="scoreAway">0</span>
+      <span>Đội Khách</span>
+    </div>
+  </div>
+
+  <div class="hud-left glass">
+    <div class="brand-row">
+      <span class="brand-title">USSH SPORTS ARENA</span>
+      <span class="pill-status" id="rolePill">VenueRoom</span>
+    </div>
+    <div class="zone-desc" id="zoneDesc">Sảnh chung &amp; Sân trước. Không hiển thị đấu thủ trong sân riêng.</div>
+    <div class="cam-row">
+      <span class="cam-label">Xoay Camera [C]:</span>
+      <button id="camModeBtn" onclick="cycleCamMode()">Kéo chuột (Drag)</button>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <div class="dock-card glass">
+      <div class="dock-head"><span class="dock-title">Khu vực &amp; Vai trò (Mốc 3)</span></div>
+      <div class="grid-2" id="roleButtons">
+        <button data-role="venue" class="active">Sảnh chung</button>
+        <button data-role="spectator">Khán giả</button>
+        <button data-role="courtA">Đấu thủ A</button>
+        <button data-role="courtB">Đấu thủ B</button>
+      </div>
+    </div>
+
+    <div class="dock-card glass">
+      <div class="dock-head"><span class="dock-title">Đồng phục VNU-HCM / USSH</span></div>
+      <div class="stack" id="uniformButtons">
+        <button data-uni="polo1" class="active">Mẫu 1 · Polo Trắng Cổ Xanh</button>
+        <button data-uni="polo2">Mẫu 2 · Polo Cổ Trắng Viền</button>
+        <button data-uni="navy">Mẫu 3 · Áo Thể Dục Navy</button>
+      </div>
+    </div>
+
+    <div class="dock-card glass">
+      <div class="dock-head"><span class="dock-title">Trận đấu Court A (Mốc 4–5–8)</span></div>
+      <div class="stack">
+        <button class="success" id="queueBtn" onclick="handleMatchAction()">▶ Vào hàng chờ Futsal Court A</button>
+        <button class="warn" onclick="simulateReconnect()">⚡ Test Mất kết nối &rarr; NPC thế chỗ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar glass">
+    <span><kbd>WASD</kbd>Di chuyển</span>
+    <span><kbd>Shift</kbd>Chạy</span>
+    <span><kbd>Space</kbd>Nhảy</span>
+    <span><kbd>Kéo chuột / C</kbd>Xoay camera</span>
+    <span><kbd>F</kbd>Sút bóng</span>
+    <span><kbd>E</kbd>Tương tác</span>
+    <span><kbd>Q</kbd>Emote</span>
+  </div>
+
+  <div id="interactPrompt">Nhấn [E] để tương tác</div>
+  <div id="toastBox" class="glass"></div>
+
+  <div id="emoteModal">
+    <div class="modal-box glass">
+      <h3>Biểu cảm (Emote Wheel)</h3>
+      <p>Chọn biểu cảm cho nhân vật của bạn.</p>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button onclick="triggerEmote('wave')">👋 Vẫy tay</button>
+        <button onclick="triggerEmote('cheer')">🎉 Cổ vũ</button>
+        <button onclick="triggerEmote('dance')">💃 Aerobic</button>
+        <button onclick="triggerEmote('drink')">🥤 Uống nước</button>
+      </div>
+      <button onclick="closeModals()" style="width:100%;">Đóng (Esc)</button>
+    </div>
+  </div>
+
+  <div id="sportModal">
+    <div class="modal-box glass" style="width:450px;">
+      <h3>Trung tâm Đăng ký Môn Thể Thao</h3>
+      <p>Chọn môn để vào khán đài chung hoặc đăng ký sân con.</p>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <button onclick="selectSport('Futsal (2 sân · 5v5)')">⚽ Bóng đá trong nhà</button>
+        <button onclick="selectSport('Bóng chuyền (2 sân · 5v5)')">🏐 Bóng chuyền</button>
+        <button onclick="selectSport('Bóng rổ (2 sân · 5v5)')">🏀 Bóng rổ</button>
+        <button onclick="selectSport('Cầu lông (2 đơn + 2 đôi)')">🏸 Cầu lông</button>
+        <button onclick="selectSport('Bóng bàn (4 bàn)')">🏓 Bóng bàn</button>
+        <button onclick="selectSport('Aerobic Studio (4 vùng)')">🎵 Aerobic nhóm</button>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button onclick="switchRole('spectator'); closeModals();">Vào Khán đài</button>
+        <button class="active" onclick="switchRole('courtA'); closeModals();">Tham gia Court A</button>
+        <button onclick="closeModals()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const canvas = document.getElementById("renderCanvas");
+    const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
+    const scene = new BABYLON.Scene(engine);
+    scene.clearColor = new BABYLON.Color4(0.66, 0.85, 0.98, 1.0);
+    scene.collisionsEnabled = true;
+    scene.gravity = new BABYLON.Vector3(0, -0.45, 0);
+
+    const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0.2, 1, -0.3), scene);
+    hemiLight.intensity = 0.9;
+    hemiLight.groundColor = new BABYLON.Color3(0.36, 0.44, 0.52);
+
+    const sunLight = new BABYLON.DirectionalLight("sun", new BABYLON.Vector3(-0.4, -1, 0.35), scene);
+    sunLight.position = new BABYLON.Vector3(25, 48, -25);
+    sunLight.intensity = 0.72;
+
+    function matColor(name, hex, alpha = 1, specular = 0.14) {
+      const m = new BABYLON.StandardMaterial(name, scene);
+      m.diffuseColor = BABYLON.Color3.FromHexString(hex);
+      m.specularColor = new BABYLON.Color3(specular, specular, specular);
+      if (alpha < 1) m.alpha = alpha;
+      return m;
+    }
+
+    const M = {
+      grass: matColor("grass", "#4f8f45", 1, 0.04),
+      plazaGreen: matColor("plazaGreen", "#78d972", 1, 0.12),
+      courtBlue: matColor("courtBlue", "#1c94d2", 1, 0.32),
+      courtLightBlue: matColor("courtLightBlue", "#75c4eb", 1, 0.18),
+      courtBorderGreen: matColor("courtBorderGreen", "#39b56a", 1, 0.22),
+      brickPath: matColor("brickPath", "#8c5848", 1, 0.06),
+      concrete: matColor("concrete", "#cbd5e1", 1, 0.08),
+      wallCyan: matColor("wallCyan", "#28a9d8", 1, 0.12),
+      wallSky: matColor("wallSky", "#bfe4f2", 1, 0.1),
+      roofBlue: matColor("roofBlue", "#2b7ec9", 1, 0.35),
+      roofUnderside: matColor("roofUnderside", "#d8e6f0", 1, 0.1),
+      glass: matColor("glass", "#bae6fd", 0.36, 0.6),
+      darkFrame: matColor("darkFrame", "#334155", 1, 0.25),
+      seatBlue: matColor("seatBlue", "#1e64d8", 1, 0.28),
+      seatRed: matColor("seatRed", "#d92626", 1, 0.28),
+      metalWhite: matColor("metalWhite", "#f1f5f9", 1, 0.3),
+      whiteLine: matColor("whiteLine", "#f8fafc", 1, 0.1),
+      yellowLine: matColor("yellowLine", "#facc15", 1, 0.1),
+      wood: matColor("wood", "#854d0e", 1, 0.08),
+      treeGreen: matColor("treeGreen", "#2f7a36", 1, 0.04),
+      treeLight: matColor("treeLight", "#449e48", 1, 0.04),
+      skin: matColor("skin", "#f1c29b", 1, 0.06),
+      hairDark: matColor("hairDark", "#1e293b", 1, 0.15),
+      hairBrown: matColor("hairBrown", "#4a3222", 1, 0.12),
+      pantsNavy: matColor("pantsNavy", "#182036", 1, 0.12),
+      shoeWhite: matColor("shoeWhite", "#f1f5f9", 1, 0.15),
+      stripeCyan: matColor("stripeCyan", "#00a8e8", 1, 0.15),
+      refShirt: matColor("refShirt", "#f59e0b", 1, 0.15),
+      ballWhite: matColor("ballWhite", "#ffffff", 1, 0.35),
+    };
+    M.roofBlue.backFaceCulling = false;
+    M.glass.backFaceCulling = false;
+
+    function makeBox(name, w, h, d, x, y, z, mat, collide = false) {
+      const b = BABYLON.MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
+      b.position.set(x, y, z);
+      b.material = mat;
+      if (collide) b.checkCollisions = true;
+      return b;
+    }
+
+    const ground = BABYLON.MeshBuilder.CreateGround("ground", { width: 140, height: 140 }, scene);
+    ground.material = M.grass;
+    ground.checkCollisions = true;
+
+    makeBox("plazaApron", 64, 0.14, 72, 0, 0.07, -4, M.plazaGreen, true);
+    makeBox("pathRight", 3.6, 0.16, 76, 30, 0.08, -4, M.brickPath, true);
+    makeBox("pathFront", 64, 0.16, 3.6, 0, 0.08, -38, M.brickPath, true);
+
+    for (let i = -24; i <= 24; i += 2) {
+      const curbMat = (Math.abs(i / 2) % 2 === 0) ? M.seatRed : M.whiteLine;
+      makeBox("curb_" + i, 1.95, 0.25, 0.45, i, 0.18, -36, curbMat, true);
+    }
+
+    function createOutdoorCourt(cx, cz) {
+      makeBox("outOuter_" + cx, 7.2, 0.16, 13.4, cx, 0.09, cz, M.courtLightBlue, false);
+      makeBox("outInner_" + cx, 5.4, 0.17, 11.4, cx, 0.095, cz, M.courtBlue, false);
+      makeBox("outLine_" + cx, 7.2, 0.18, 0.12, cx, 0.1, cz, M.whiteLine, false);
+    }
+    createOutdoorCourt(-18, -26);
+    createOutdoorCourt(-10, -26);
+
+    const exerciseSpot = new BABYLON.Vector3(14, 0.15, -26);
+    makeBox("pullupL", 0.12, 2.5, 0.12, 12.8, 1.35, -26, M.metalWhite, true);
+    makeBox("pullupR", 0.12, 2.5, 0.12, 14.4, 1.35, -26, M.metalWhite, true);
+    makeBox("pullupBar", 1.75, 0.08, 0.08, 13.6, 2.55, -26, M.darkFrame, false);
+    makeBox("bikeBase", 0.5, 0.15, 1.2, 16.0, 0.22, -26, M.darkFrame, true);
+    makeBox("bikePost", 0.12, 0.9, 0.12, 16.0, 0.7, -25.6, M.wallCyan, false);
+    makeBox("bikeSeat", 0.28, 0.1, 0.3, 16.0, 0.95, -26.3, M.darkFrame, false);
+
+    function createTree(x, z, scale = 1) {
+      const trunk = BABYLON.MeshBuilder.CreateCylinder("trunk", { height: 2.8 * scale, diameter: 0.42 * scale, tessellation: 8 }, scene);
+      trunk.position.set(x, 1.4 * scale, z); trunk.material = M.wood; trunk.checkCollisions = true;
+      const c1 = BABYLON.MeshBuilder.CreateSphere("c1", { diameter: 3.4 * scale, segments: 6 }, scene);
+      c1.position.set(x, 3.6 * scale, z); c1.material = M.treeGreen;
+      const c2 = BABYLON.MeshBuilder.CreateSphere("c2", { diameter: 2.4 * scale, segments: 6 }, scene);
+      c2.position.set(x + 0.6 * scale, 4.4 * scale, z - 0.4 * scale); c2.material = M.treeLight;
+    }
+    [
+      [-26, -34, 1.1], [-26, -24, 1.0], [-26, -12, 1.15],
+      [25, -34, 1.1], [25, -24, 0.95], [25, -14, 1.05], [25, 0, 1.1], [25, 14, 1.0],
+      [-26, 4, 1.05], [-26, 16, 1.1], [6, -33, 0.9], [-5, -33, 0.9]
+    ].forEach(t => createTree(t[0], t[1], t[2]));
+
+    makeBox("hallFloor", 46, 0.8, 34, 0, 0.4, 5, M.concrete, true);
+    for (let s = 0; s < 4; s++) makeBox("step_" + s, 14, 0.2, 0.9, 0, 0.1 + s * 0.2, -15.2 + s * 0.85, M.concrete, false);
+    const frontRamp = makeBox("frontRamp", 14, 0.2, 3.8, 0, 0.4, -13.6, M.concrete, true);
+    frontRamp.rotation.x = -0.22; frontRamp.isVisible = false;
+
+    for (let s = 0; s < 8; s++) {
+      const a = s * 0.2;
+      makeBox("sideStair_" + s, 2.4, 0.25, 0.8, -16.5 + Math.sin(a) * 1.6, 0.2 + s * 0.32, -14.2 + s * 0.55, M.concrete, true);
+    }
+
+    const canopy = makeBox("canopy", 14, 0.16, 4.2, 0, 4.2, -13.2, M.roofBlue, false);
+    canopy.rotation.x = 0.12;
+
+    makeBox("pillarL", 0.9, 6.5, 0.9, -7.2, 3.5, -11.5, M.wallCyan, true);
+    makeBox("pillarR", 0.9, 6.5, 0.9, 7.2, 3.5, -11.5, M.wallCyan, true);
+    makeBox("facadeWallL", 13.5, 3.0, 0.4, -15, 2.3, -11.5, M.wallCyan, true);
+    makeBox("facadeWallR", 13.5, 3.0, 0.4, 15, 2.3, -11.5, M.wallCyan, true);
+    makeBox("facadeGlassL", 13.5, 5.2, 0.2, -15, 6.4, -11.5, M.glass, true);
+    makeBox("facadeGlassR", 13.5, 5.2, 0.2, 15, 6.4, -11.5, M.glass, true);
+    makeBox("facadeGlassTop", 13.5, 4.2, 0.2, 0, 6.9, -11.5, M.glass, false);
+
+    const signTex = new BABYLON.DynamicTexture("signTex", { width: 1024, height: 192 }, scene, true);
+    const sctx = signTex.getContext();
+    sctx.fillStyle = "#0c4a6e"; sctx.fillRect(0, 0, 1024, 192);
+    sctx.strokeStyle = "#38bdf8"; sctx.lineWidth = 8; sctx.strokeRect(8, 8, 1008, 176);
+    sctx.fillStyle = "#ffffff"; sctx.font = "bold 44px Segoe UI, sans-serif"; sctx.textAlign = "center";
+    sctx.fillText("NHÀ THI ĐẤU ĐA NĂNG · USSH ARENA", 512, 112);
+    signTex.update();
+    const signMat = new BABYLON.StandardMaterial("signMat", scene);
+    signMat.diffuseTexture = signTex; signMat.emissiveColor = new BABYLON.Color3(0.25, 0.25, 0.25);
+    makeBox("signBoard", 11, 1.8, 0.25, 0, 5.6, -11.35, signMat, false);
+
+    makeBox("wcDoorL", 2.0, 2.8, 0.3, -18, 2.2, -10.8, M.darkFrame, true);
+    makeBox("wcDoorR", 2.0, 2.8, 0.3, 18, 2.2, -10.8, M.darkFrame, true);
+
+    const kioskSpot = new BABYLON.Vector3(0, 0.8, -7.2);
+    makeBox("kioskBase", 2.2, 1.3, 0.9, 0, 1.45, -7.2, M.wallCyan, true);
+    makeBox("kioskScreen", 1.9, 1.1, 0.15, 0, 2.65, -7.2, M.roofBlue, true);
+
+    makeBox("hallDivL", 19, 1.2, 0.35, -13.5, 1.4, -3.6, M.wallCyan, true);
+    makeBox("hallDivR", 19, 1.2, 0.35, 13.5, 1.4, -3.6, M.wallCyan, true);
+    makeBox("hallDivMid", 8, 1.2, 0.35, 0, 1.4, -3.6, M.wallCyan, true);
+    makeBox("hallDivGlass", 45, 2.2, 0.12, 0, 3.1, -3.6, M.glass, true);
+
+    makeBox("sideWallLowL", 0.6, 3.6, 34, -23.2, 2.6, 5, M.wallCyan, true);
+    makeBox("sideWallHighL", 0.6, 6.0, 34, -23.2, 7.4, 5, M.wallSky, true);
+    makeBox("sideWallLowR", 0.6, 3.6, 34, 23.2, 2.6, 5, M.wallCyan, true);
+    makeBox("sideWallHighR", 0.6, 6.0, 34, 23.2, 7.4, 5, M.wallSky, true);
+    for (let z = -9; z <= 19; z += 2.2) {
+      makeBox("finL_" + z, 0.25, 5.5, 0.45, -23.6, 7.2, z, M.wallSky, false);
+      makeBox("finR_" + z, 0.25, 5.5, 0.45, 23.6, 7.2, z, M.wallSky, false);
+    }
+
+    makeBox("backWallLow", 46.8, 3.8, 0.6, 0, 2.7, 22.2, M.wallCyan, true);
+    makeBox("backGlass", 46.0, 6.2, 0.2, 0, 7.7, 22.2, M.glass, true);
+
+    const sloganTex = new BABYLON.DynamicTexture("sloganTex", { width: 512, height: 128 }, scene, true);
+    const slCtx = sloganTex.getContext();
+    slCtx.fillStyle = "#ffffff"; slCtx.fillRect(0, 0, 512, 128);
+    slCtx.strokeStyle = "#dc2626"; slCtx.lineWidth = 8; slCtx.strokeRect(6, 6, 500, 116);
+    slCtx.fillStyle = "#b91c1c"; slCtx.font = "bold 24px Segoe UI, sans-serif"; slCtx.textAlign = "center";
+    slCtx.fillText("KHỎE ĐỂ XÂY DỰNG VÀ BẢO VỆ TỔ QUỐC", 256, 72);
+    sloganTex.update();
+    const sloganMat = new BABYLON.StandardMaterial("sloganMat", scene); sloganMat.diffuseTexture = sloganTex;
+    const sloganMesh = makeBox("sloganBanner", 6.8, 1.4, 0.1, 22.8, 6.4, 4, sloganMat, false);
+    sloganMesh.rotation.y = Math.PI / 2;
+
+    const roofPaths = [];
+    for (let iu = 0; iu <= 28; iu++) {
+      const u = (iu / 28) * 2 - 1;
+      const path = [];
+      const halfLenZ = 18.8 + 2.4 * Math.sin(u * Math.PI * 0.5) * Math.sin(u * Math.PI * 0.5) - 2.2 * Math.exp(-u * u * 14);
+      const lobeOffset = 1.0 - 0.15 * Math.pow(u, 4);
+      for (let iv = 0; iv <= 14; iv++) {
+        const v = (iv / 14) * 2 - 1;
+        const x = u * 26.5 * Math.sqrt(Math.max(0.08, 1 - 0.42 * v * v));
+        const z = 5.0 + v * halfLenZ * lobeOffset;
+        const arch = 10.6 + 3.4 * Math.cos(v * 1.15) * (1 - 0.28 * u * u);
+        path.push(new BABYLON.Vector3(x, arch, z));
+      }
+      roofPaths.push(path);
+    }
+    BABYLON.MeshBuilder.CreateRibbon("curvedRoof", { pathArray: roofPaths, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene).material = M.roofBlue;
+
+    for (let x = -15; x <= 15; x += 7.5) makeBox("truss_" + x, 0.35, 0.5, 34, x, 10.4, 5, M.roofUnderside, false);
+
+    makeBox("standWallL", 19.5, 1.8, 0.5, -13.0, 1.7, 12.2, M.wallCyan, true);
+    makeBox("standWallR", 19.5, 1.8, 0.5, 13.0, 1.7, 12.2, M.wallCyan, true);
+    makeBox("tunnelHeader", 7.0, 1.1, 3.2, 0, 3.25, 13.6, M.wallCyan, true);
+
+    for (let row = 0; row < 6; row++) {
+      const y = 1.65 + row * 0.45, z = 13.0 + row * 1.15;
+      makeBox("tierL_" + row, 16.5, 0.45, 1.15, -14.2, y, z, M.concrete, true);
+      makeBox("tierR_" + row, 16.5, 0.45, 1.15, 14.2, y, z, M.concrete, true);
+      for (let sx = -21.5; sx <= -6.8; sx += 1.05) makeBox("sBL_" + row + "_" + sx, 0.72, 0.45, 0.55, sx, y + 0.42, z, M.seatBlue, false);
+      for (let sx = 6.8; sx <= 21.5; sx += 1.05) makeBox("sBR_" + row + "_" + sx, 0.72, 0.45, 0.55, sx, y + 0.42, z, M.seatBlue, false);
+    }
+    for (let row = 2; row < 6; row++) {
+      const y = 1.65 + row * 0.45, z = 13.0 + row * 1.15;
+      makeBox("tierMid_" + row, 9.5, 0.45, 1.15, 0, y, z, M.concrete, true);
+      for (let sx = -4.2; sx <= 4.2; sx += 1.05) makeBox("sRed_" + row + "_" + sx, 0.72, 0.45, 0.55, sx, y + 0.42, z, M.seatRed, false);
+    }
+
+    makeBox("upperWalkway", 45, 0.4, 2.8, 0, 4.15, 20.5, M.concrete, true);
+    const snackSpot = new BABYLON.Vector3(-19.5, 4.35, 20.2);
+    makeBox("snackCounter", 3.2, 1.1, 1.1, -19.5, 4.9, 20.6, M.seatRed, true);
+    makeBox("snackRoof", 3.4, 0.2, 1.4, -19.5, 6.7, 20.6, M.roofBlue, false);
+
+    const usshTex = new BABYLON.DynamicTexture("usshTex", { width: 512, height: 160 }, scene, true);
+    const uctx = usshTex.getContext();
+    uctx.clearRect(0, 0, 512, 160); uctx.fillStyle = "#dc2626";
+    uctx.font = "900 120px Segoe UI, sans-serif"; uctx.textAlign = "center";
+    uctx.fillText("USSH", 256, 122);
+    usshTex.hasAlpha = true; usshTex.update();
+    const usshMat = new BABYLON.StandardMaterial("usshMat", scene);
+    usshMat.diffuseTexture = usshTex; usshMat.useAlphaFromDiffuseTexture = true;
+    usshMat.emissiveColor = new BABYLON.Color3(0.45, 0.05, 0.05);
+    const usshBoard = BABYLON.MeshBuilder.CreatePlane("usshSign", { width: 5.5, height: 1.7, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
+    usshBoard.position.set(0, 5.4, 19.6); usshBoard.material = usshMat;
+
+    makeBox("indoorGreenFloor", 44, 0.12, 14.8, 0, 0.85, 4.2, M.courtBorderGreen, true);
+    makeBox("indoorBlueFloor", 39, 0.14, 12.2, 0, 0.86, 4.2, M.courtBlue, true);
+    makeBox("centerLine", 0.14, 0.16, 12.2, 0, 0.87, 4.2, M.whiteLine, false);
+    makeBox("courtABound", 18, 0.16, 0.12, -10, 0.87, 10.0, M.whiteLine, false);
+    makeBox("courtBBound", 18, 0.16, 0.12, 10, 0.87, 10.0, M.yellowLine, false);
+
+    makeBox("goalAL1", 0.12, 2.1, 0.12, -19.0, 1.95, 2.6, M.metalWhite, true);
+    makeBox("goalAL2", 0.12, 2.1, 0.12, -19.0, 1.95, 5.8, M.metalWhite, true);
+    makeBox("goalALCross", 0.12, 0.12, 3.3, -19.0, 3.0, 4.2, M.metalWhite, false);
+    makeBox("goalAR1", 0.12, 2.1, 0.12, -1.2, 1.95, 2.6, M.metalWhite, true);
+    makeBox("goalAR2", 0.12, 2.1, 0.12, -1.2, 1.95, 5.8, M.metalWhite, true);
+    makeBox("goalARCross", 0.12, 0.12, 3.3, -1.2, 3.0, 4.2, M.metalWhite, false);
+
+    makeBox("netPoleB1", 0.08, 1.8, 0.08, 10, 1.75, 0.5, M.wallCyan, true);
+    makeBox("netPoleB2", 0.08, 1.8, 0.08, 10, 1.75, 7.9, M.wallCyan, true);
+    makeBox("netMeshB", 0.05, 0.75, 7.4, 10, 2.15, 4.2, M.glass, false);
+
+    makeBox("benchA", 2.8, 0.55, 0.6, -12, 1.15, 11.5, M.darkFrame, true);
+    makeBox("benchB", 2.8, 0.55, 0.6, 12, 1.15, 11.5, M.darkFrame, true);
+    makeBox("coolerA", 0.85, 1.7, 0.6, -7.2, 1.7, 11.5, M.concrete, true);
+    makeBox("coolerB", 0.85, 1.7, 0.6, 7.2, 1.7, 11.5, M.concrete, true);
+
+    function createShirtTextures(variant) {
+      const fTex = new BABYLON.DynamicTexture("f_" + variant, { width: 512, height: 512 }, scene, true);
+      const bTex = new BABYLON.DynamicTexture("b_" + variant, { width: 512, height: 512 }, scene, true);
+      const fc = fTex.getContext(), bc = bTex.getContext();
+
+      if (variant === "polo1") {
+        fc.fillStyle = "#f8fafc"; fc.fillRect(0, 0, 512, 512);
+        fc.fillStyle = "#162447";
+        for (let i = 0; i < 4; i++) {
+          fc.beginPath(); fc.moveTo(40 + i * 32, 0); fc.lineTo(62 + i * 32, 0);
+          fc.lineTo(230, 230 + i * 26); fc.lineTo(208, 230 + i * 26); fc.closePath(); fc.fill();
+        }
+        fc.fillStyle = "#009ee3";
+        for (let i = 0; i < 5; i++) {
+          fc.beginPath(); fc.moveTo(230 + i * 22, 410 - i * 22); fc.lineTo(420, 320 + i * 34);
+          fc.lineTo(420, 342 + i * 34); fc.lineTo(246 + i * 22, 428 - i * 22); fc.closePath(); fc.fill();
+        }
+        fc.fillStyle = "#0077cc"; fc.fillRect(160, 0, 192, 68);
+        fc.fillStyle = "#e2e8f0"; fc.fillRect(238, 68, 36, 105);
+        fc.fillStyle = "#0284c7"; fc.fillRect(306, 145, 34, 24);
+        fc.fillStyle = "#0f172a"; fc.font = "bold 16px Segoe UI, sans-serif"; fc.fillText("ĐHQG-HCM", 346, 163);
+
+        bc.fillStyle = "#f8fafc"; bc.fillRect(0, 0, 512, 512);
+        bc.fillStyle = "#0077cc"; bc.fillRect(160, 0, 192, 46);
+        bc.fillStyle = "#0f172a"; bc.font = "bold 28px Georgia, serif"; bc.textAlign = "center";
+        bc.fillText("ĐẠI HỌC QUỐC GIA", 256, 148); bc.fillText("TP. HỒ CHÍ MINH", 256, 186);
+
+      } else if (variant === "polo2") {
+        fc.fillStyle = "#f8fafc"; fc.fillRect(0, 0, 512, 512);
+        fc.fillStyle = "#1a2849";
+        for (let i = 0; i < 4; i++) {
+          fc.beginPath(); fc.moveTo(20, 260 + i * 44); fc.lineTo(190 - i * 18, 330 + i * 32);
+          fc.lineTo(190 - i * 18, 355 + i * 32); fc.lineTo(20, 286 + i * 44); fc.closePath(); fc.fill();
+        }
+        fc.fillStyle = "#009ee3";
+        for (let i = 0; i < 4; i++) {
+          fc.beginPath(); fc.moveTo(492, 260 + i * 44); fc.lineTo(310 + i * 18, 330 + i * 32);
+          fc.lineTo(310 + i * 18, 355 + i * 32); fc.lineTo(492, 286 + i * 44); fc.closePath(); fc.fill();
+        }
+        fc.fillStyle = "#e2e8f0"; fc.fillRect(168, 0, 176, 55);
+        fc.fillStyle = "#0284c7"; fc.fillRect(168, 50, 176, 6);
+        fc.fillStyle = "#0284c7"; fc.fillRect(305, 138, 34, 24);
+        fc.fillStyle = "#0f172a"; fc.font = "bold 15px Segoe UI, sans-serif"; fc.fillText("VNU-HCM", 345, 156);
+
+        bc.fillStyle = "#f8fafc"; bc.fillRect(0, 0, 512, 512);
+        bc.fillStyle = "#0f172a"; bc.font = "bold 26px Georgia, serif"; bc.textAlign = "center";
+        bc.fillText("ĐẠI HỌC QUỐC GIA", 256, 150); bc.fillText("TP. HỒ CHÍ MINH", 256, 185);
+
+      } else if (variant === "navy") {
+        fc.fillStyle = "#16223c"; fc.fillRect(0, 0, 512, 512);
+        fc.fillStyle = "#38bdf8"; fc.fillRect(318, 135, 36, 22);
+        fc.fillStyle = "#e2e8f0"; fc.font = "bold 15px Segoe UI, sans-serif"; fc.fillText("VNU-HCM", 360, 152);
+        fc.fillStyle = "#0284c7"; fc.fillRect(165, 0, 182, 42);
+
+        bc.fillStyle = "#16223c"; bc.fillRect(0, 0, 512, 512);
+        bc.fillStyle = "#cbd5e1"; bc.font = "bold 36px Segoe UI, sans-serif"; bc.textAlign = "center";
+        bc.fillText("VNU-HCM", 256, 165);
+
+      } else {
+        fc.fillStyle = "#facc15"; fc.fillRect(0, 0, 512, 512);
+        fc.fillStyle = "#1e293b"; for (let x = 20; x < 512; x += 68) fc.fillRect(x, 0, 26, 512);
+        bc.fillStyle = "#facc15"; bc.fillRect(0, 0, 512, 512);
+        bc.fillStyle = "#1e293b"; for (let x = 20; x < 512; x += 68) bc.fillRect(x, 0, 26, 512);
+        bc.fillStyle = "#ffffff"; bc.fillRect(140, 120, 232, 62);
+        bc.fillStyle = "#0f172a"; bc.font = "bold 30px Segoe UI"; bc.textAlign = "center"; bc.fillText("REFEREE", 256, 162);
+      }
+
+      fTex.update(); bTex.update();
+      const fMat = new BABYLON.StandardMaterial("fMat_" + variant, scene); fMat.diffuseTexture = fTex; fMat.backFaceCulling = false;
+      const bMat = new BABYLON.StandardMaterial("bMat_" + variant, scene); bMat.diffuseTexture = bTex; bMat.backFaceCulling = false;
+      return { fMat, bMat };
+    }
+
+    const shirtMats = {
+      polo1: createShirtTextures("polo1"),
+      polo2: createShirtTextures("polo2"),
+      navy: createShirtTextures("navy"),
+      ref: createShirtTextures("ref"),
+    };
+
+    function createCurvedShirtPanel(name, isFront, mat) {
+      const cols = 10, rows = 8;
+      const positions = [], uvs = [], indices = [], normals = [];
+      for (let iv = 0; iv <= rows; iv++) {
+        const v = iv / rows;
+        const y = -0.28 + v * 0.56;
+        const r = 0.184 + v * 0.052;
+        for (let iu = 0; iu <= cols; iu++) {
+          const u = iu / cols;
+          const theta = (isFront ? 0 : Math.PI) + (0.40 - 0.80 * u) * Math.PI;
+          const x = r * Math.sin(theta);
+          const z = r * Math.cos(theta) * 0.72;
+          positions.push(x, y, z);
+          uvs.push(u, v);
+        }
+      }
+      for (let iv = 0; iv < rows; iv++) {
+        for (let iu = 0; iu < cols; iu++) {
+          const a = iv * (cols + 1) + iu;
+          const b = a + 1;
+          const c = a + (cols + 1);
+          const d = c + 1;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      BABYLON.VertexData.ComputeNormals(positions, indices, normals);
+      const vd = new BABYLON.VertexData();
+      vd.positions = positions; vd.normals = normals; vd.uvs = uvs; vd.indices = indices;
+      const mesh = new BABYLON.Mesh(name, scene);
+      vd.applyToMesh(mesh);
+      mesh.material = mat;
+      return mesh;
+    }
+
+    function createCharacter(name, uniformKey, hairMat = M.hairDark) {
+      const root = new BABYLON.TransformNode(name + "_root", scene);
+      const hips = new BABYLON.TransformNode(name + "_hips", scene);
+      hips.parent = root; hips.position.y = 0.84;
+
+      const torsoGroup = new BABYLON.TransformNode(name + "_torsoGrp", scene);
+      torsoGroup.parent = hips;
+
+      const torsoBaseColor = (uniformKey === "navy") ? M.pantsNavy : (uniformKey === "ref" ? M.refShirt : M.whiteLine);
+      const torsoMesh = BABYLON.MeshBuilder.CreateCylinder(name + "_torso", {
+        height: 0.58, diameterTop: 0.45, diameterBottom: 0.35, tessellation: 14
+      }, scene);
+      torsoMesh.parent = torsoGroup; torsoMesh.position.y = 0.29;
+      torsoMesh.scaling.z = 0.72; torsoMesh.material = torsoBaseColor;
+
+      const chestPanel = createCurvedShirtPanel(name + "_chest", true, shirtMats[uniformKey].fMat);
+      chestPanel.parent = torsoGroup; chestPanel.position.y = 0.29;
+      const backPanel = createCurvedShirtPanel(name + "_back", false, shirtMats[uniformKey].bMat);
+      backPanel.parent = torsoGroup; backPanel.position.y = 0.29;
+
+      const collar = BABYLON.MeshBuilder.CreateTorus(name + "_collar", { diameter: 0.18, thickness: 0.045, tessellation: 12 }, scene);
+      collar.parent = torsoGroup; collar.position.y = 0.58;
+      collar.material = (uniformKey === "polo1") ? M.roofBlue : torsoBaseColor;
+
+      const neck = BABYLON.MeshBuilder.CreateCylinder(name + "_neck", { height: 0.12, diameter: 0.12, tessellation: 10 }, scene);
+      neck.parent = torsoGroup; neck.position.y = 0.62; neck.material = M.skin;
+
+      const headGroup = new BABYLON.TransformNode(name + "_headGrp", scene);
+      headGroup.parent = torsoGroup; headGroup.position.y = 0.77;
+
+      const head = BABYLON.MeshBuilder.CreateSphere(name + "_head", { diameter: 0.31, segments: 10 }, scene);
+      head.parent = headGroup; head.scaling.set(0.92, 1.08, 0.96); head.material = M.skin;
+
+      const hair = BABYLON.MeshBuilder.CreateSphere(name + "_hair", { diameter: 0.33, segments: 10 }, scene);
+      hair.parent = headGroup; hair.position.set(0, 0.05, -0.02);
+      hair.scaling.set(0.96, 0.85, 0.98); hair.material = hairMat;
+
+      const eyeL = BABYLON.MeshBuilder.CreateSphere(name + "_eyeL", { diameter: 0.035, segments: 6 }, scene);
+      eyeL.parent = headGroup; eyeL.position.set(-0.06, 0.01, 0.142); eyeL.material = M.hairDark;
+      const eyeR = BABYLON.MeshBuilder.CreateSphere(name + "_eyeR", { diameter: 0.035, segments: 6 }, scene);
+      eyeR.parent = headGroup; eyeR.position.set(0.06, 0.01, 0.142); eyeR.material = M.hairDark;
+
+      function buildArm(side) {
+        const sign = side === "L" ? -1 : 1;
+        const shoulder = new BABYLON.TransformNode(name + "_sh" + side, scene);
+        shoulder.parent = torsoGroup; shoulder.position.set(sign * 0.25, 0.51, 0);
+
+        const cap = BABYLON.MeshBuilder.CreateSphere(name + "_cap" + side, { diameter: 0.14, segments: 8 }, scene);
+        cap.parent = shoulder; cap.material = torsoBaseColor;
+
+        const upperArm = BABYLON.MeshBuilder.CreateCylinder(name + "_uArm" + side, { height: 0.24, diameterTop: 0.125, diameterBottom: 0.105, tessellation: 10 }, scene);
+        upperArm.parent = shoulder; upperArm.position.y = -0.12; upperArm.material = torsoBaseColor;
+
+        const elbow = new BABYLON.TransformNode(name + "_elb" + side, scene);
+        elbow.parent = shoulder; elbow.position.y = -0.24;
+
+        const elbowJoint = BABYLON.MeshBuilder.CreateSphere(name + "_eJ" + side, { diameter: 0.10, segments: 6 }, scene);
+        elbowJoint.parent = elbow; elbowJoint.material = M.skin;
+
+        const foreArm = BABYLON.MeshBuilder.CreateCylinder(name + "_fArm" + side, { height: 0.23, diameterTop: 0.10, diameterBottom: 0.082, tessellation: 10 }, scene);
+        foreArm.parent = elbow; foreArm.position.y = -0.115; foreArm.material = M.skin;
+
+        const hand = BABYLON.MeshBuilder.CreateSphere(name + "_hand" + side, { diameter: 0.095, segments: 8 }, scene);
+        hand.parent = elbow; hand.position.y = -0.24; hand.material = M.skin;
+
+        return { shoulder, elbow, cap, upperArm };
+      }
+      const armL = buildArm("L"), armR = buildArm("R");
+
+      function buildLeg(side) {
+        const sign = side === "L" ? -1 : 1;
+        const hip = new BABYLON.TransformNode(name + "_hip" + side, scene);
+        hip.parent = hips; hip.position.set(sign * 0.105, 0, 0);
+
+        const thigh = BABYLON.MeshBuilder.CreateCylinder(name + "_th" + side, { height: 0.39, diameterTop: 0.175, diameterBottom: 0.135, tessellation: 10 }, scene);
+        thigh.parent = hip; thigh.position.y = -0.195; thigh.material = M.pantsNavy;
+
+        const knee = new BABYLON.TransformNode(name + "_kn" + side, scene);
+        knee.parent = hip; knee.position.y = -0.39;
+
+        const kneeJoint = BABYLON.MeshBuilder.CreateSphere(name + "_kJ" + side, { diameter: 0.132, segments: 8 }, scene);
+        kneeJoint.parent = knee; kneeJoint.material = M.pantsNavy;
+
+        const calf = BABYLON.MeshBuilder.CreateCylinder(name + "_calf" + side, { height: 0.38, diameterTop: 0.135, diameterBottom: 0.105, tessellation: 10 }, scene);
+        calf.parent = knee; calf.position.y = -0.19; calf.material = M.pantsNavy;
+
+        const stripe = BABYLON.MeshBuilder.CreateBox(name + "_st" + side, { width: 0.025, height: 0.30, depth: 0.045 }, scene);
+        stripe.parent = knee; stripe.position.set(sign * 0.06, -0.22, 0); stripe.material = M.stripeCyan;
+
+        const shoe = BABYLON.MeshBuilder.CreateSphere(name + "_shoe" + side, { diameter: 0.18, segments: 8 }, scene);
+        shoe.parent = knee; shoe.position.set(0, -0.40, 0.045);
+        shoe.scaling.set(0.85, 0.55, 1.45); shoe.material = M.shoeWhite;
+
+        return { hip, knee };
+      }
+      const legL = buildLeg("L"), legR = buildLeg("R");
+
+      return {
+        root, hips, torsoGroup, headGroup, armL, armR, legL, legR,
+        setUniform(uKey) {
+          const base = (uKey === "navy") ? M.pantsNavy : (uKey === "ref" ? M.refShirt : M.whiteLine);
+          torsoMesh.material = base;
+          chestPanel.material = shirtMats[uKey].fMat;
+          backPanel.material = shirtMats[uKey].bMat;
+          collar.material = (uKey === "polo1") ? M.roofBlue : base;
+          armL.cap.material = base; armL.upperArm.material = base;
+          armR.cap.material = base; armR.upperArm.material = base;
+        }
+      };
+    }
+
+    const playerCollider = BABYLON.MeshBuilder.CreateBox("playerCol", { width: 0.68, height: 1.75, depth: 0.68 }, scene);
+    playerCollider.position.set(0, 1.1, -28);
+    playerCollider.isVisible = false; playerCollider.checkCollisions = true;
+    playerCollider.ellipsoid = new BABYLON.Vector3(0.38, 0.88, 0.38);
+
+    const playerChar = createCharacter("player", "polo1");
+    playerChar.root.parent = playerCollider; playerChar.root.position.y = -0.88;
+
+    const camera = new BABYLON.ArcRotateCamera("tpCam", -Math.PI / 2, 1.18, 7.6, new BABYLON.Vector3(0, 1.8, -28), scene);
+    camera.minZ = 0.2; scene.activeCamera = camera;
+    let camAlpha = -Math.PI / 2, camBeta = 1.18, camRadius = 7.6;
+
+    let camMode = "drag";
+    const camModeNames = { drag: "Kéo chuột (Drag)", free: "Rê chuột tự do", lock: "Khóa chuột (FPS)" };
+
+    window.cycleCamMode = function () {
+      const order = ["drag", "free", "lock"];
+      camMode = order[(order.indexOf(camMode) + 1) % order.length];
+      document.getElementById("camModeBtn").innerText = camModeNames[camMode];
+      if (camMode === "lock" && canvas.requestPointerLock) {
+        canvas.requestPointerLock();
+      } else if (document.pointerLockElement === canvas && document.exitPointerLock) {
+        document.exitPointerLock();
+      }
+      showToast("Chế độ xoay camera: " + camModeNames[camMode], 2200);
+    };
+
+    const keys = {};
+    let isDragging = false, lastMX = null, lastMY = null;
+
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    canvas.addEventListener("mousedown", (e) => {
+      if (e.button === 0 || e.button === 2) {
+        isDragging = true; lastMX = e.clientX; lastMY = e.clientY;
+      }
+      if (camMode === "lock" && canvas.requestPointerLock) canvas.requestPointerLock();
+    });
+    window.addEventListener("mouseup", () => { isDragging = false; });
+    window.addEventListener("mousemove", (e) => {
+      if (document.getElementById("sportModal").style.display === "flex" ||
+          document.getElementById("emoteModal").style.display === "flex") return;
+
+      if (document.pointerLockElement === canvas) {
+        camAlpha -= e.movementX * 0.0045;
+        camBeta = Math.max(0.30, Math.min(1.42, camBeta - e.movementY * 0.0034));
+      } else if (isDragging || camMode === "free") {
+        if (lastMX !== null) {
+          const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+          const sens = camMode === "free" ? 0.0055 : 0.0068;
+          camAlpha -= dx * sens;
+          camBeta = Math.max(0.30, Math.min(1.42, camBeta - dy * (sens * 0.72)));
+        }
+        lastMX = e.clientX; lastMY = e.clientY;
+      }
+    });
+    canvas.addEventListener("mouseleave", () => { lastMX = null; lastMY = null; });
+    canvas.addEventListener("wheel", (e) => {
+      camRadius = Math.max(3.8, Math.min(14.5, camRadius + e.deltaY * 0.005));
+    });
+
+    const ball = BABYLON.MeshBuilder.CreateSphere("futsalBall", { diameter: 0.44, segments: 12 }, scene);
+    ball.position.set(-10, 1.15, 4.2); ball.material = M.ballWhite;
+    let ballVel = new BABYLON.Vector3(0, 0, 0);
+
+    let matchState = "AVAILABLE";
+    let matchTimer = 180;
+    let scoreHome = 0, scoreAway = 0;
+    let kickTimer = 0;
+
+    function updateMatchHUD() {
+      document.getElementById("scoreHome").innerText = scoreHome;
+      document.getElementById("scoreAway").innerText = scoreAway;
+      document.getElementById("matchStateLabel").innerText = matchState + " · COURT A";
+      const m = String(Math.floor(Math.max(0, matchTimer) / 60)).padStart(2, "0");
+      const s = String(Math.floor(Math.max(0, matchTimer) % 60)).padStart(2, "0");
+      document.getElementById("matchTimerLabel").innerText = m + ":" + s;
+
+      const qBtn = document.getElementById("queueBtn");
+      if (matchState === "AVAILABLE") qBtn.innerText = "▶ Vào hàng chờ Futsal Court A";
+      else if (matchState === "WAITING") qBtn.innerText = "⚡ Đủ người? Bắt đầu ngay (READY)";
+      else if (matchState === "READY") qBtn.innerText = "⏳ Chuẩn bị giao bóng...";
+      else if (matchState === "PLAYING") qBtn.innerText = "⏹ Kết thúc sớm & Xem kết quả";
+      else qBtn.innerText = "🔄 Đang dọn sân (RESET)...";
+    }
+
+    function resetBall() {
+      ball.position.set(-10, 1.15, 4.2);
+      ballVel.set(0, 0, 0);
+    }
+
+    window.handleMatchAction = function () {
+      if (matchState === "AVAILABLE") {
+        window.switchRole("courtA");
+        matchState = "WAITING"; matchTimer = 120;
+        showToast("Đã vào hàng chờ Court A (tối đa 120s). Bấm nút lần nữa để ghép trận nhanh!", 3200);
+      } else if (matchState === "WAITING") {
+        matchState = "READY"; matchTimer = 5;
+        scoreHome = 0; scoreAway = 0; resetBall();
+        showToast("Trọng tài NPC: Chốt đội hình! Chuẩn bị trong 5 giây...", 2500);
+      } else if (matchState === "PLAYING") {
+        matchState = "RESULT"; matchTimer = 6;
+        showToast(`Hết giờ! Kết quả Court A: USSH ${scoreHome} - ${scoreAway} Đội Khách`, 4000);
+      }
+      updateMatchHUD();
+    };
+
+    window.simulateReconnect = function () {
+      window.switchRole("courtA");
+      showToast("⚠️ Mô phỏng mất kết nối! Server giữ slot 20s (demo 4s) trước khi NPC thế chỗ...", 3800);
+      setTimeout(() => {
+        const bot = npcList.find(n => n.id === "npc_pA1");
+        if (bot) {
+          bot.ch.root.setEnabled(true);
+          showToast("🤖 Hết thời gian giữ chỗ: NPC Đồng đội đã tiếp quản vị trí để trận tiếp tục!", 4200);
+        }
+      }, 4000);
+    };
+
+    function kickBall() {
+      if (BABYLON.Vector3.Distance(playerCollider.position, ball.position) > 2.3) return;
+      kickTimer = 0.35;
+      const yaw = playerChar.root.rotation.y;
+      ballVel.set(Math.sin(yaw) * 13.5, 3.2, Math.cos(yaw) * 13.5);
+    }
+
+    const npcList = [];
+    function spawnNPC(id, uniformKey, x, y, z, group, dialogue = "", patrolAxis = null, hair = M.hairDark) {
+      const ch = createCharacter(id, uniformKey, hair);
+      ch.root.position.set(x, y, z);
+      npcList.push({ id, ch, group, dialogue, basePos: new BABYLON.Vector3(x, y, z), patrolAxis, phase: Math.random() * Math.PI * 2 });
+    }
+
+    spawnNPC("npc_guide", "polo1", 2.4, 0.8, -8.5, "venue", "Chào bạn! Mở Kiosk để chọn môn hoặc bấm 'Vào hàng chờ Futsal Court A' ở góc phải!", null, M.hairBrown);
+    spawnNPC("npc_plaza1", "navy", -6.5, 0.15, -22, "venue", "Đồng phục thể dục VNU-HCM mặc thi đấu thoải mái lắm!", "x", M.hairDark);
+    spawnNPC("npc_plaza2", "polo2", 11.2, 0.15, -24.5, "venue", "Khu xà đơn và xe đạp tập ngoài trời ở ngay bên cạnh đấy!", null, M.hairBrown);
+
+    spawnNPC("npc_spec1", "polo1", -11.5, 2.35, 14.1, "spectator", "Khán đài nhìn xuống cả 2 sân rất thoáng!");
+    spawnNPC("npc_spec2", "polo2", 11.0, 2.8, 15.3, "spectator", "Cổ vũ hết mình cho đội USSH nào!", null, M.hairBrown);
+    spawnNPC("npc_spec3", "navy", -17.5, 4.35, 20.1, "spectator", "Quầy nước & bắp rang phục vụ khán giả!");
+
+    spawnNPC("npc_refA", "ref", -10, 0.94, 10.4, "courtA", "Trọng tài Court A: Nhấn [F] gần bóng để sút vào khung thành!");
+    spawnNPC("npc_pA1", "polo1", -14.5, 0.94, 4.2, "courtA", "", "z");
+    spawnNPC("npc_pA2", "navy", -5.5, 0.94, 4.2, "courtA", "", "z", M.hairBrown);
+
+    spawnNPC("npc_refB", "ref", 10, 0.94, 10.4, "courtB", "Trọng tài Court B: Trận cầu lông đang diễn ra!");
+    spawnNPC("npc_pB1", "polo2", 7.2, 0.94, 4.2, "courtB", "", "x");
+    spawnNPC("npc_pB2", "navy", 12.8, 0.94, 4.2, "courtB", "", "x", M.hairBrown);
+
+    let activeEmote = null, emoteTimer = 0;
+
+    function showToast(msg, ms = 3600) {
+      const box = document.getElementById("toastBox");
+      box.innerText = msg; box.style.display = "block";
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.display = "none"; }, ms);
+    }
+
+    window.switchRole = function (role) {
+      document.querySelectorAll("#roleButtons button").forEach(b => b.classList.toggle("active", b.dataset.role === role));
+      const pill = document.getElementById("rolePill");
+      const desc = document.getElementById("zoneDesc");
+
+      if (role === "venue") {
+        playerCollider.position.set(0, 1.1, -24);
+        pill.innerText = "VenueRoom";
+        desc.innerText = "Sảnh chung & Sân trước. Không thấy đấu thủ trong sân riêng.";
+      } else if (role === "spectator") {
+        playerCollider.position.set(0, 5.3, 20.2);
+        pill.innerText = "Spectator";
+        desc.innerText = "Khán giả: Nhìn thấy cả Court A & Court B cùng trọng tài.";
+      } else if (role === "courtA") {
+        playerCollider.position.set(-10, 1.85, 6.5);
+        pill.innerText = "Court A";
+        desc.innerText = "Đấu thủ Court A: Thấy Court A + Trọng tài A + Khán giả (ẩn Court B).";
+      } else if (role === "courtB") {
+        playerCollider.position.set(10, 1.85, 6.5);
+        pill.innerText = "Court B";
+        desc.innerText = "Đấu thủ Court B: Thấy Court B + Trọng tài B + Khán giả (ẩn Court A).";
+      }
+
+      const showBall = (role === "spectator" || role === "courtA");
+      ball.setEnabled(showBall);
+
+      npcList.forEach(n => {
+        let visible = false;
+        if (role === "venue") visible = (n.group === "venue");
+        else if (role === "spectator") visible = (n.group === "spectator" || n.group === "courtA" || n.group === "courtB");
+        else if (role === "courtA") visible = (n.group === "courtA" || n.group === "spectator");
+        else if (role === "courtB") visible = (n.group === "courtB" || n.group === "spectator");
+        n.ch.root.setEnabled(visible);
+      });
+    };
+
+    document.querySelectorAll("#roleButtons button").forEach(btn => btn.addEventListener("click", () => window.switchRole(btn.dataset.role)));
+    document.querySelectorAll("#uniformButtons button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#uniformButtons button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        playerChar.setUniform(btn.dataset.uni);
+        showToast("Đã thay đổi đồng phục!");
+      });
+    });
+
+    window.triggerEmote = function (type) {
+      activeEmote = type; emoteTimer = 2.6; closeModals();
+    };
+    window.selectSport = function (sportName) { showToast("Đã chọn môn: " + sportName); };
+    window.closeModals = function () {
+      document.getElementById("emoteModal").style.display = "none";
+      document.getElementById("sportModal").style.display = "none";
+    };
+
+    function checkNearestInteractable() {
+      const p = playerCollider.position;
+      if (BABYLON.Vector3.Distance(p, kioskSpot) < 3.4) return { label: "Nhấn [E] mở Bảng chọn môn thể thao", action: () => { document.exitPointerLock?.(); document.getElementById("sportModal").style.display = "flex"; } };
+      if (BABYLON.Vector3.Distance(p, exerciseSpot) < 3.8) return { label: "Nhấn [E] tập thể dục ngoài trời", action: () => triggerEmote("cheer") };
+      if (BABYLON.Vector3.Distance(p, snackSpot) < 3.5) return { label: "Nhấn [E] nhận nước uống khán đài", action: () => triggerEmote("drink") };
+      for (const n of npcList) {
+        if (!n.ch.root.isEnabled() || !n.dialogue) continue;
+        if (BABYLON.Vector3.Distance(p, n.ch.root.position) < 3.2) return { label: "Nhấn [E] trò chuyện với NPC", action: () => showToast(n.dialogue, 4200) };
+      }
+      return null;
+    }
+
+    let verticalVel = 0, isGrounded = true, animTime = 0;
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === "c") window.cycleCamMode();
+      else if (k === "f") kickBall();
+      else if (k === "q") { document.exitPointerLock?.(); document.getElementById("emoteModal").style.display = "flex"; }
+      else if (k === "escape") closeModals();
+      else if (k === "e") { const t = checkNearestInteractable(); if (t) t.action(); }
+      else if (k === " " && isGrounded) { verticalVel = 0.24; isGrounded = false; }
+    });
+    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+    window.switchRole("venue");
+    updateMatchHUD();
+
+    scene.onBeforeRenderObservable.add(() => {
+      const dt = Math.min(0.05, engine.getDeltaTime() / 1000);
+      animTime += dt;
+
+      if (matchState === "WAITING" || matchState === "READY" || matchState === "PLAYING" || matchState === "RESULT") {
+        matchTimer -= dt;
+        if (matchTimer <= 0) {
+          if (matchState === "WAITING") { matchState = "READY"; matchTimer = 5; }
+          else if (matchState === "READY") { matchState = "PLAYING"; matchTimer = 180; showToast("⚽ Trận đấu BẮT ĐẦU! Nhấn [F] gần bóng để sút!", 3000); }
+          else if (matchState === "PLAYING") { matchState = "RESULT"; matchTimer = 6; showToast(`Hết giờ! Tỷ số: ${scoreHome} - ${scoreAway}`, 3500); }
+          else if (matchState === "RESULT") { matchState = "AVAILABLE"; matchTimer = 180; scoreHome = 0; scoreAway = 0; resetBall(); }
+        }
+        updateMatchHUD();
+      }
+
+      if (ball.isEnabled()) {
+        const distPlayer = BABYLON.Vector3.Distance(playerCollider.position, ball.position);
+        if (distPlayer < 0.85 && kickTimer <= 0) {
+          const dir = ball.position.subtract(playerCollider.position); dir.y = 0; dir.normalize();
+          ballVel.x = dir.x * 4.5; ballVel.z = dir.z * 4.5;
+        }
+        ballVel.y -= 9.8 * dt;
+        ball.position.addInPlace(ballVel.scale(dt));
+        if (ball.position.y < 1.15) { ball.position.y = 1.15; ballVel.y = Math.abs(ballVel.y) * 0.45; }
+        ballVel.x *= 0.96; ballVel.z *= 0.96;
+        ball.rotation.x += ballVel.z * dt * 2;
+        ball.rotation.z -= ballVel.x * dt * 2;
+
+        if (ball.position.z < -1.5) { ball.position.z = -1.5; ballVel.z *= -0.7; }
+        if (ball.position.z > 9.8) { ball.position.z = 9.8; ballVel.z *= -0.7; }
+        if (ball.position.x < -19.0) {
+          if (ball.position.z > 2.6 && ball.position.z < 5.8) {
+            scoreAway++; showToast("⚽ VÀO! Đội Khách ghi bàn! Trọng tài NPC xác nhận +1 điểm!", 3000); resetBall(); updateMatchHUD();
+          } else { ball.position.x = -19.0; ballVel.x *= -0.7; }
+        }
+        if (ball.position.x > -1.2) {
+          if (ball.position.z > 2.6 && ball.position.z < 5.8) {
+            scoreHome++; showToast("🎉 VÀO! USSH Xanh ghi bàn! Trọng tài NPC xác nhận +1 điểm!", 3000); resetBall(); updateMatchHUD();
+          } else { ball.position.x = -1.2; ballVel.x *= -0.7; }
+        }
+      }
+
+      const fwdX = -Math.cos(camAlpha), fwdZ = -Math.sin(camAlpha);
+      const rightX = fwdZ, rightZ = -fwdX;
+      let moveX = 0, moveZ = 0;
+      if (keys["w"]) { moveX += fwdX; moveZ += fwdZ; }
+      if (keys["s"]) { moveX -= fwdX; moveZ -= fwdZ; }
+      if (keys["d"]) { moveX += rightX; moveZ += rightZ; }
+      if (keys["a"]) { moveX -= rightX; moveZ -= rightZ; }
+
+      const mag = Math.hypot(moveX, moveZ);
+      const isSprinting = Boolean(keys["shift"]);
+      const speed = (isSprinting ? 10.2 : 5.8) * dt;
+      let vx = 0, vz = 0;
+      if (mag > 0.001) {
+        vx = (moveX / mag) * speed; vz = (moveZ / mag) * speed;
+        const targetYaw = Math.atan2(vx, vz);
+        let diff = targetYaw - playerChar.root.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        playerChar.root.rotation.y += diff * 0.22;
+      }
+
+      verticalVel = Math.max(-0.45, verticalVel - 0.85 * dt);
+      const prevY = playerCollider.position.y;
+      playerCollider.moveWithCollisions(new BABYLON.Vector3(vx, verticalVel, vz));
+      if (Math.abs(playerCollider.position.y - prevY) < 0.005 && verticalVel <= 0) {
+        isGrounded = true; verticalVel = -0.02;
+      }
+
+      if (kickTimer > 0) {
+        kickTimer -= dt;
+        playerChar.legR.hip.rotation.x = -Math.sin((kickTimer / 0.35) * Math.PI) * 1.15;
+        playerChar.legR.knee.rotation.x = 0.2;
+      } else if (emoteTimer > 0) {
+        emoteTimer -= dt;
+        if (activeEmote === "wave") {
+          playerChar.armR.shoulder.rotation.x = -2.4;
+          playerChar.armR.shoulder.rotation.z = 0.35 + Math.sin(animTime * 10) * 0.3;
+          playerChar.armR.elbow.rotation.x = -0.45;
+        } else if (activeEmote === "cheer" || activeEmote === "dance") {
+          playerChar.armL.shoulder.rotation.x = -2.2 + Math.sin(animTime * 9) * 0.45;
+          playerChar.armR.shoulder.rotation.x = -2.2 - Math.sin(animTime * 9) * 0.45;
+          playerChar.armL.elbow.rotation.x = -0.5; playerChar.armR.elbow.rotation.x = -0.5;
+          playerChar.hips.position.y = 0.84 + Math.abs(Math.sin(animTime * 7)) * 0.09;
+        } else if (activeEmote === "drink") {
+          playerChar.armR.shoulder.rotation.x = -1.2; playerChar.armR.elbow.rotation.x = -1.1;
+        }
+      } else if (mag > 0.001) {
+        const freq = isSprinting ? 13.5 : 8.8;
+        const amp = isSprinting ? 0.78 : 0.56;
+        const swing = Math.sin(animTime * freq) * amp;
+        playerChar.torsoGroup.rotation.x = isSprinting ? 0.16 : 0.06;
+        playerChar.hips.position.y = 0.84 + Math.abs(Math.cos(animTime * freq)) * 0.04;
+
+        playerChar.legL.hip.rotation.x = swing;
+        playerChar.legR.hip.rotation.x = -swing;
+        playerChar.legL.knee.rotation.x = Math.max(0, -swing * 0.85);
+        playerChar.legR.knee.rotation.x = Math.max(0, swing * 0.85);
+
+        playerChar.armL.shoulder.rotation.x = -swing * 0.85;
+        playerChar.armR.shoulder.rotation.x = swing * 0.85;
+        playerChar.armR.shoulder.rotation.z = 0;
+        playerChar.armL.elbow.rotation.x = -0.45 - Math.max(0, swing * 0.4);
+        playerChar.armR.elbow.rotation.x = -0.45 - Math.max(0, -swing * 0.4);
+      } else {
+        playerChar.torsoGroup.rotation.x *= 0.85;
+        playerChar.hips.position.y = 0.84 + Math.sin(animTime * 2.2) * 0.012;
+        playerChar.legL.hip.rotation.x *= 0.82; playerChar.legR.hip.rotation.x *= 0.82;
+        playerChar.legL.knee.rotation.x *= 0.82; playerChar.legR.knee.rotation.x *= 0.82;
+        playerChar.armL.shoulder.rotation.x *= 0.82; playerChar.armR.shoulder.rotation.x *= 0.82;
+        playerChar.armR.shoulder.rotation.z *= 0.82;
+        playerChar.armL.elbow.rotation.x = -0.15; playerChar.armR.elbow.rotation.x = -0.15;
+      }
+
+      npcList.forEach(n => {
+        if (!n.ch.root.isEnabled()) return;
+        if (n.patrolAxis === "x" || n.patrolAxis === "z") {
+          const val = Math.sin(animTime * 0.95 + n.phase) * 2.3;
+          const dir = Math.cos(animTime * 0.95 + n.phase);
+          if (n.patrolAxis === "x") {
+            n.ch.root.position.x = n.basePos.x + val;
+            n.ch.root.rotation.y = dir >= 0 ? Math.PI / 2 : -Math.PI / 2;
+          } else {
+            n.ch.root.position.z = n.basePos.z + val;
+            n.ch.root.rotation.y = dir >= 0 ? 0 : Math.PI;
+          }
+          const sw = Math.sin(animTime * 6.5) * 0.48;
+          n.ch.legL.hip.rotation.x = sw; n.ch.legR.hip.rotation.x = -sw;
+          n.ch.legL.knee.rotation.x = Math.max(0, -sw * 0.7); n.ch.legR.knee.rotation.x = Math.max(0, sw * 0.7);
+          n.ch.armL.shoulder.rotation.x = -sw * 0.7; n.ch.armR.shoulder.rotation.x = sw * 0.7;
+          n.ch.armL.elbow.rotation.x = -0.35; n.ch.armR.elbow.rotation.x = -0.35;
+        } else if (n.group === "spectator") {
+          n.ch.armR.shoulder.rotation.x = -1.6 + Math.sin(animTime * 3.5 + n.phase) * 0.35;
+          n.ch.armR.elbow.rotation.x = -0.4;
+        }
+      });
+
+      const targetPos = new BABYLON.Vector3(playerCollider.position.x, playerCollider.position.y + 0.95, playerCollider.position.z);
+      camera.target = BABYLON.Vector3.Lerp(camera.target, targetPos, 0.24);
+      camera.alpha = camAlpha; camera.beta = camBeta; camera.radius = camRadius;
+
+      const interact = checkNearestInteractable();
+      const promptEl = document.getElementById("interactPrompt");
+      if (interact) { promptEl.innerText = interact.label; promptEl.style.display = "block"; }
+      else { promptEl.style.display = "none"; }
+    });
+
+    engine.runRenderLoop(() => scene.render());
+    window.addEventListener("resize", () => engine.resize());
+  })();
+  </script>
+</body>
+</html>
