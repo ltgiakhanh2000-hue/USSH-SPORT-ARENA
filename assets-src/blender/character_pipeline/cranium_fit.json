@@ -1,0 +1,48 @@
+{
+  "male": {
+    "center": [
+      0.0,
+      -0.02,
+      1.576
+    ],
+    "radii": [
+      0.106,
+      0.116,
+      0.108
+    ],
+    "socket_scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "crown_top_z": 1.684,
+    "tris": 18792,
+    "glb_mb": 1.075,
+    "open_scalp_edges": 0,
+    "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_male_hairless.blend",
+    "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_male_hairless.glb"
+  },
+  "female": {
+    "center": [
+      0.0,
+      -0.025,
+      1.522
+    ],
+    "radii": [
+      0.104,
+      0.12,
+      0.11
+    ],
+    "socket_scale": [
+      0.9811,
+      1.0345,
+      1.0185
+    ],
+    "crown_top_z": 1.632,
+    "tris": 17472,
+    "glb_mb": 1.019,
+    "open_scalp_edges": 0,
+    "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_female_hairless.blend",
+    "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_female_hairless.glb"
+  }
+}
