@@ -8,58 +8,86 @@ description: >-
   feature, asset batch, visual refactor, migration step, or QA verification.
 ---
 
-# USSH End-to-End 3D Design & QA Workflow
+# USSH End-to-End 3D Design & QA Workflow (v2.0)
 
-Single orchestrator connecting reference photos, Blender authoring, GLB exports, Three.js/R3F rendering, and automated visual QA so every design pass stays consistent.
+Single orchestrator connecting reference photos, Blender authoring, modular GLB exports, Three.js/R3F rendering, and automated visual QA so every design pass is fast, reproducible, and consistent.
+
+---
+
+## Core Anti-Fail Engineering Rules (Mandatory for All Agents)
+
+1. **Base-Mesh-First (No Procedural Humans):**
+   - NEVER sculpt organic human faces or bodies from raw Blender primitives in Python.
+   - Start from approved base files (`assets-src/blender/scenes/char_student_{male,female}_hairless.blend` or `*_v1.blend`) or curated stylized human base meshes.
+   - Use headless Python for structured geometric operations: ellipsoid scalp smoothing, double-walled hollow modular hair shells, socket mounting, architecture/props, batch export, and deterministic studio renders.
+2. **Non-Destructive Versioning:**
+   - NEVER overwrite user-approved `*_v1.blend` files or external reference packs (`HinhanhgameUSSH/`, `human-base-meshes-bundle-v1.4.1/`, `Universal Base Characters[Standard]/`).
+   - Save derived work to new versioned slugs (`*_hairless.blend`, `hairs/hair_XX_<slug>.blend`, etc.).
+3. **Socket & Metadata-Driven Modularity:**
+   - Drive modular accessories (hair, hats, glasses, sports props) from JSON metadata (`assets-src/blender/character_pipeline/cranium_fit.json`) and rig sockets (`hair_socket`), never hardcoded per-character magic offsets.
+4. **Mandatory Visual Self-QA Loop Before Delivery:**
+   - Always inspect your own rendered PNGs via `read_file` across ALL required angles (Front, 3/4, Side, Back, Top-Down, plus Hollow Cavity & Fitted-on-Avatar for modular hair).
+   - Fix defects (inverted normals, open seams, skull poke-through, metallic black hair sheen, cropped framing, clipping) **before** presenting to the user.
+5. **Annotated Contact Sheets for User Review:**
+   - Compose multi-view labeled contact sheets (`compose_hair_sheets.mjs` / `compose_preview_sheets.mjs`) with explicit ID codes (`H1`–`H9`), angle labels, tris, and KB size so the user can give targeted feedback in one sentence.
+6. **Blender 5.3 + Windows PowerShell 5.1 Guardrails:**
+   - Write multi-line Blender Python code to `.py` files instead of complex escaped `--python-expr` strings.
+   - In Windows PowerShell 5.1, never use `&&` or `||` — chain with `;` and check `$LASTEXITCODE`.
+   - When connected to **Blender Lab MCP**, NEVER call `bpy.ops.wm.read_factory_settings()` (it unloads the add-on). Delete/unlink objects instead.
+   - After any `bmesh` hole fill on a curved dome/skull, verify outward normals via dot-product against the volume center (`f.normal.dot(f.calc_center_median() - center) < 0: f.normal_flip()`).
+7. **Scope Guards for Retained Community Skills:**
+   - `threejs-blender-glb-pipeline`: Use ONLY glTF export pitfalls (vertex-color alpha, UV flip, axes, custom normals), Draco/WebP compression, and `Box3` grounding. Ignore single-HTML instructions and procedural human sculpting.
+   - `rigging` / `animation`: Use technical weighting, IK/FK, NLA, and cycle principles only. **Override** `ARM_` / `AN_` naming with `CONTRACT.md` (`arm_student`, lowercase clips `idle`, `walk`, `run`, etc.).
+   - `vegetation-artist`: Use LOD and wind vertex-color techniques only. Follow `ussh-realphoto-stylized-environment` for rounded Vietnamese campus canopy styling.
+8. **Git & Workspace Hygiene:**
+   - Never run `git add`, `git commit`, `git push`, or `git tag` without explicit user permission in the current turn (`.agents/rules/git-commit-policy.md`).
+   - Never stage `__pycache__/`, `*.pyc`, `*.blend1`, temporary `previews/`, or large raw third-party asset packs; always verify `git diff --cached --name-only`.
+
+---
 
 ## The 6-Stage Pipeline
 
 ### Stage 1 — Brief & Reference Lock
-1. Read `.agents/rules/art-direction-and-workflow.md` and `assets-src/blender/CONTRACT.md`.
+1. Read `.agents/rules/art-direction-and-workflow.md`, `assets-src/blender/CONTRACT.md`, and `docs/visual-direction/05-artstyle-analysis-and-character-pipeline-v2.md`.
 2. Activate the matching domain skill:
-   - Characters / NPCs / uniforms → `ussh-pixar-nintendo-character`
+   - Characters / hair / NPCs / uniforms → `ussh-stylized-character`
    - Buildings / courts / trees / sky / lighting → `ussh-realphoto-stylized-environment`
-3. Anchor every asset to real photos in `HinhanhgameUSSH/` and record target dimensions, material slots, and triangle/MB budget before modeling.
+3. Anchor every asset to real photos in `HinhanhgameUSSH/` (or user-provided 4-view sheets) and record target dimensions, material slots, and triangle/MB budget before modeling.
 
 ### Stage 2 — Hybrid Blender Authoring Mode
-Choose the right mode for the task:
-- **Interactive Blender Lab MCP (preferred when connected):** Use for hero assets, character faces/hair/proportions, lookdev lighting checks, and quick visual tweaks directly in the user's open Blender viewport.
-  - **Safety rule:** NEVER call `bpy.ops.wm.read_factory_settings()` while connected to MCP (it unloads the add-on). Clean scenes by deleting/unlinking objects instead.
-- **Headless Blender Python (`assets-src/blender/*.py`):** Use for repeatable modular kits, batch prop rebuilds, and deterministic CI-like regeneration. Save editable `.blend` files under `assets-src/blender/scenes/`.
+- **Interactive Blender Lab MCP (when connected):** Inspect hero assets, face/hair silhouettes, and lookdev directly in the viewport. **Never call `read_factory_settings()`.**
+- **Headless Blender Python (`assets-src/blender/character_pipeline/*.py`):** Use for reproducible hairless bases, modular hollow hair generation, props, batch exports, and deterministic studio renders. Save `.blend` files under `assets-src/blender/scenes/`.
 
 > Keep **Blender 5.3.1** sources strictly aligned with `assets-src/blender/CONTRACT.md`.
 
 ### Stage 3 — Blender Pre-Export QA Gate (Mandatory)
-Before exporting any `.glb`, verify:
-- [ ] Scale applied (`1, 1, 1`), real-world metres (`1 BU = 1 m`), grounded at `min Z = 0`, facing `-Y` in Blender.
-- [ ] Naming follows `CONTRACT.md` (`char_`, `env_`, `prop_`, `veg_`, `mat_`, `arm_`).
-- [ ] Triangle count, texture sizes, and material slots meet the 100-player web lobby budget.
-- [ ] Preview rendered from **3 angles (Front / 3-4 / Back)** and visually inspected for silhouette, bevels, clipping, and color harmony.
+- [ ] Scale applied (`1, 1, 1`), `1 BU = 1 m`, grounded at `min Z = 0` (or cranium origin `(0, 0, 0)` for modular hair), facing `-Y` in Blender.
+- [ ] Naming follows `CONTRACT.md` (`char_`, `arm_`, `env_`, `prop_`, `veg_`, `mat_`, `col_`).
+- [ ] Triangle count, texture sizes, and material slots meet budget (`CONTRACT.md` Section 3).
+- [ ] Self-QA renders inspected via `read_file`:
+  - Environment/props: `Front / 3-4 / Back`
+  - Character hairless bases: `Front / 3-4 / Side / Back / Top-Down` (`0` open scalp edges)
+  - Modular hair: `Front / Right / Back / Left / Hollow Cavity / Fitted on Male & Female`
 
 ### Stage 4 — GLB Export (Blender → Three.js)
-- Export settings: glTF Binary (`.glb`), `+Y Up` enabled, apply modifiers, include normals & tangents (if normal-mapped), embed textures/palette, include Armature + NLA tracks for characters.
-- Output path: `apps/web/public/assets/models/<asset_name>.glb`.
-- **Coordinate note:** Three.js is **Y-up Right-Handed**, matching glTF natively (`Blender (x, y, z)` → `Three.js (x, z, -y)`). Do **not** apply legacy Babylon `-X` mirroring to new Three.js scenes.
-- Combine with `threejs-blender-glb-pipeline` and `export-pipeline` for technical export edge cases (vertex-color alpha, custom normals, Draco compression).
+- Export settings: glTF Binary (`.glb`), `+Y Up` enabled, apply modifiers, include normals & tangents (if normal-mapped), embed textures/palette, include Armature + shape keys + NLA tracks for characters.
+- Output paths:
+  - Bases & props: `apps/web/public/assets/models/<asset_name>.glb`
+  - Modular hair: `apps/web/public/assets/models/hairs/<hair_slug>.glb`
+- **Coordinate note:** Three.js is **Y-up Right-Handed**, matching glTF natively (`Blender (x, y, z)` → `Three.js (x, z, -y)`). Never apply legacy Babylon `-X` mirroring to new Three.js scenes.
+- Apply Draco / lossless WebP compression (`threejs-blender-glb-pipeline`) only after plain-GLB verification passes.
 
 ### Stage 5 — Three.js / React Three Fiber Integration
 Follow `threejs-react-three-fiber`, `threejs-fundamentals`, `threejs-lighting`, `threejs-materials`, and `threejs-performance`:
 - **Grounding:** Place GLBs using measured `Box3` bounds (`y - box.min.y`), never hard-coded magic offsets.
+- **Modular Hair Mounting:** Load hair `.glb` and attach directly under the base avatar's `hair_socket` node.
 - **Instancing & Performance (100-player target):** Use `InstancedMesh` for seats, trees, lamps, grass tufts, and repeated props; update transforms/animations inside `useFrame` refs (zero per-frame React `setState`).
-- **Third-Person Capsule Controller (`three-mesh-bvh`):**
-  - Build a static BVH collider for floors, ramps, stairs, walls, and railings.
-  - Use a capsule sweep/push-out separating **ground support** (with generous step-up for stairs/ramps) from **horizontal wall sliding** so avatars never snag on stair seams or door frames.
-  - Keep camera collision raycast smooth so third-person view never clips behind walls.
-- **Coexistence Rule:** Never mix Babylon.js and Three.js in the same canvas. During migration, keep existing Babylon `/play` functional or cleanly replace module-by-module according to the milestone plan.
+- **Third-Person Capsule Controller (`three-mesh-bvh`):** Separate ground support (step-up for stairs/ramps) from horizontal wall sliding; smooth camera collision raycast.
+- **Coexistence Rule:** Never mix Babylon.js and Three.js in the same canvas.
 
 ### Stage 6 — Automated Web Visual QA
-Follow `threejs-headless-visual-verification` using installed `playwright-core` + local Chrome:
+Follow `threejs-headless-visual-verification` using `playwright-core` + local Chrome:
 1. Run `pnpm --filter @ussh/web typecheck` and `pnpm build` (must exit 0).
-2. Capture deterministic multi-angle screenshots:
-   - Outdoor plaza & twin-wing roof facade (wide)
-   - Open central entrance looking into main court
-   - Indoor multi-purpose court & bleachers (`USSH` 3D sign)
-   - Curved exterior stair & outdoor badminton courts
-   - Character close-up (Front & 3/4, checking Pixar/Nintendo proportions & grounding)
+2. Capture deterministic multi-angle screenshots (outdoor facade, open central hallway, indoor court + bleachers + `USSH` 3D sign, curved stair + outdoor courts, character close-up with modular hair attached).
 3. Assert **zero** console errors, WebGL warnings, GLSL compile errors, or blank/white canvases.
 4. Report screenshots + any remaining visual defect clearly before asking the user to review.

@@ -1,10 +1,10 @@
 # USSH Virtual Sports Arena – Tài liệu mô tả thiết kế
 
-**Phiên bản:** 0.4 – Đồng bộ Art Bible (Pixar *Luca* × *Nintendo Switch Sports*), Hybrid Blender Workflow & Three.js  
-**Ngày:** 26/12/2026  
-**Trạng thái:** Đặc tả chuẩn duy nhất (Single Source of Truth); đã cài gói Three.js/R3F và chuẩn hóa 25 skill; `/play` đang chuyển tiếp từ prototype Babylon.js 9  
+**Phiên bản:** 0.5 – Đồng bộ Art Bible v2.0 (Stylized Vietnamese Youth PBR `5.5–6.2` đầu, hệ tóc modular `hair_socket`), Hybrid Blender Workflow & Three.js  
+**Ngày:** 27/12/2026  
+**Trạng thái:** Đặc tả chuẩn duy nhất (Single Source of Truth); đã cài gói Three.js/R3F, tinh gọn 21 skill sạch xung đột, hoàn thiện 2 nhân vật `_hairless` + 9 kiểu tóc đen modular (`05fe0b5`); `/play` đang chuyển tiếp từ prototype Babylon.js 9  
 **Nền tảng mục tiêu:** Game 3D chạy trực tiếp trên trình duyệt máy tính  
-**Phong cách:** Third-person, **Pixar *Luca* × *Nintendo Switch Sports* Soft Stylized PBR (nhân vật)** + **Real-Photo USSH Stylized Harmonization (môi trường)**, Social Multiplayer Sports
+**Phong cách:** Third-person, **Stylized Vietnamese Youth PBR (nhân vật `5.5–6.2` đầu)** + **Real-Photo USSH Clean Daylight Stylized PBR (môi trường)**, Social Multiplayer Sports
 
 ---
 
@@ -1057,7 +1057,7 @@ Thực hiện từng module, không viết lại hệ thống matchmaking dùng 
 - Phong cách Third-person.
 - Điều khiển WASD + chuột.
 - **Three.js + React Three Fiber (v9) + Drei (v10) + Postprocessing + `three-mesh-bvh`** (đã cài gói trong `@ussh/web`, chuyển đổi từ prototype Babylon.js 9), Node.js, Colyseus, WebSocket thông qua Colyseus và PostgreSQL.
-- **Chuẩn mỹ thuật thống nhất (always-on rule `.agents/rules/art-direction-and-workflow.md`):** Nhân vật theo tỷ lệ `4.2–4.6` đầu phong cách **Pixar *Luca* × *Nintendo Switch Sports*** (Soft Stylized PBR, 1 Armature chuẩn); môi trường bám 21 ảnh thực tế `HinhanhgameUSSH/` nhưng làm dịu màu sắc và bo cạnh mềm đồng bộ nhân vật; bóng đổ ngoài trời nhuộm xanh tím nhạt `#7A8FB8`.
+- **Chuẩn mỹ thuật thống nhất (Art Bible v2.0 – `.agents/rules/art-direction-and-workflow.md`):** Nhân vật theo tỷ lệ **`5.5–6.2` đầu** phong cách **Stylized Vietnamese Youth PBR** (`1.685 m` Nam / `1.633 m` Nữ, áo buông ngoài quần, nam & nữ cùng mặc quần dài thể dục, logo VNU-HCM thật, `arm_student` 23 xương + 4 shape keys, hệ **tóc đen modular có hõm** qua `hair_socket`); môi trường bám 21 ảnh thực tế `HinhanhgameUSSH/` theo hướng **Clean Daylight Stylized PBR**, bo cạnh mềm và bóng đổ ngoài trời nhuộm xanh tím `#7A8FB8`.
 - **Quy trình Blender Hybrid:** Blender 5.3.1 kết hợp plugin **Blender Lab MCP** (tinh chỉnh & kiểm tra trực quan viewport) và script Python headless tái lập theo `assets-src/blender/CONTRACT.md`.
 - Sảnh chung tối đa 100 người trong demo.
 - Người ở sảnh không thấy avatar người trong khu thể thao riêng.

@@ -3,14 +3,14 @@ name: ussh-realphoto-stylized-environment
 description: >-
   Translates the 21 real USSH campus reference photos into cohesive, softly
   stylized Blender architecture, props, vegetation, and Three.js daylight
-  lighting harmonized with Pixar Luca x Nintendo Switch Sports characters.
+  lighting harmonized with Stylized Vietnamese Youth PBR characters.
   Activate whenever the user creates, edits, textures, lights, or verifies
   buildings, courts, bleachers, stairs, trees, grass, sky, or outdoor props.
 ---
 
-# USSH Real-Photo → Pixar/Nintendo Stylized Environment Standard
+# USSH Real-Photo → Clean Daylight Stylized PBR Environment Standard
 
-Turns real photographs in `HinhanhgameUSSH/` into a bright, inviting, cohesive campus arena that belongs in the same world as our Pixar *Luca* × *Nintendo Switch Sports* student avatars.
+Turns real photographs in `HinhanhgameUSSH/` into a bright, inviting, cohesive campus arena that belongs in the same world as our **Stylized Vietnamese Youth PBR (`5.5–6.2` heads)** student avatars.
 
 ## 1. Core Philosophy: Real Identity, Softened Craft
 
@@ -20,7 +20,8 @@ Turns real photographs in `HinhanhgameUSSH/` into a bright, inviting, cohesive c
   - Curved exterior concrete stair with blue support posts (`nhathidau-front1.jpg`).
   - 8-tier blue/red bleachers with 3D `USSH` sign (`khandai-1..3.jpg`).
   - Multi-purpose indoor court (blue play zone, green border, Futsal/Badminton/Basketball lines) + 2 outdoor badminton courts + outdoor fitness zone.
-- **Harmonize Toward Pixar/Nintendo:** Simplify noisy real-world grime, soften harsh contrasts, round close-up corners with bevels, and add gentle color warmth so the environment never clashes with stylized characters.
+- **Harmonize With Stylized Youth Characters:** Simplify noisy real-world grime, soften harsh contrasts, round close-up corners with bevels, and add gentle color warmth so the campus matches our `1.63–1.69 m` (`5.5–6.2` head) student avatars cleanly.
+- **Human-Scale Architecture Check:** Size doors (`~2.2 m`), handrails (`~1.0–1.1 m`), stairs, benches, and bleacher steps naturally against the `1.63–1.69 m` student bases.
 - **Strictly Forbidden:** Raw un-beveled 90° hero boxes, PS1 flat low-poly retro aesthetics, Ghibli sakura/bamboo/rice paddies, moody dark horror fog, or heavy anime split-tone color grades.
 
 ## 2. Geometry & Bevel Standards
@@ -64,7 +65,7 @@ Turns real photographs in `HinhanhgameUSSH/` into a bright, inviting, cohesive c
 ## 6. Three.js Daylight Lighting & Post-Processing Stack
 
 1. **Key Sun (`DirectionalLight`):** Warm daylight (`#FFF3DC`), crisp soft PCF shadows covering the active campus zone. Register **all** architecture, trees, benches, props, and characters as shadow casters (`castShadow = true`).
-2. **Sky Fill & IBL:** Gradient daytime sky dome + blurred sky `<Environment>` IBL + `HemisphereLight` (sky `#CFE8FF`, ground `#94B57A`) so outdoor shadows carry a clean `#7A8FB8` cool-pastel tint instead of dark grey.
+2. **Sky Fill, Clouds & IBL:** Use `@react-three/drei` (`<Sky>`, `<Clouds>`) or a clean custom daylight gradient dome via `threejs-shaders` (do **not** drift into Ghibli/anime palettes), paired with a blurred sky `<Environment>` IBL + `HemisphereLight` (sky `#CFE8FF`, ground `#94B57A`) so outdoor shadows carry a clean `#7A8FB8` cool-pastel tint instead of dark grey.
 3. **Indoor Arena Balance:** Cool bright skylight fill + soft emissive court ceiling lamps so interior matches *Nintendo Switch Sports* clarity.
 4. **Post-Processing:** Keep clean and natural:
    - `ACESFilmicToneMapping` (renderer/output pass).
@@ -78,4 +79,4 @@ Turns real photographs in `HinhanhgameUSSH/` into a bright, inviting, cohesive c
 - [ ] Zero un-beveled harsh 90° boxes in hero/eye-level views.
 - [ ] Every building, tree, prop, and avatar casts shadows and sits grounded (no floating).
 - [ ] Outdoor shadows read softly cool (`#7A8FB8`), interior looks bright and readable.
-- [ ] Characters stand out clearly against the blue/green courts and red/blue bleachers.
+- [ ] Characters (`5.5–6.2` head Stylized Vietnamese Youth PBR) stand out clearly against the blue/green courts and red/blue bleachers, with accurate human-scale proportions at doors, stairs, and benches.

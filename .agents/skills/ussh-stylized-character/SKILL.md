@@ -1,0 +1,125 @@
+---
+name: ussh-stylized-character
+description: >-
+  Guides modeling, hairless base preparation, modular hollow hair creation,
+  rigging, uniform texturing, shading, and export of USSH Virtual Sports Arena
+  student avatars and NPCs in the locked Stylized Vietnamese Youth PBR (5.5-6.2
+  heads) art style. Activate whenever the user asks to create, edit, rig,
+  animate, shade, or fix characters, avatars, hair, faces, uniforms, or NPCs in
+  Blender or Three.js.
+---
+
+# USSH Stylized Vietnamese Youth PBR Character Standard (v2.0)
+
+Single authoritative skill for all student avatars, modular hairstyles, uniforms, and NPCs in USSH Virtual Sports Arena. Replaces `ussh-pixar-nintendo-character` and overrides any conflicting Pixar *Luca*, SD chibi, realistic 7.5–8 head, PS1 low-poly, or anime cel-shading instructions.
+
+## 1. Non-Negotiable Visual Target
+
+- **Style:** **Stylized Vietnamese Youth PBR** (*Semi-Realistic Stylized / Modern AA Stylized*).
+- **Reference Aesthetic:** The user-approved base scenes `assets-src/blender/scenes/char_student_male_v1.blend` and `char_student_female_v1.blend` (plus their smooth hairless variants `*_hairless.blend`).
+- **Character Feel:** Youthful, fresh, approachable Vietnamese university students:
+  - Natural oval cranium, soft cheekbones, clean slim jaw and chin.
+  - Bright, expressive dark-brown eyes with crisp white **catchlight**, delicate nose and soft smiling lips.
+  - Slender athletic college build: male mildly structured (never bulky/bodybuilder), female slim and sporty (**wearing matching long PE pants — NEVER shorts**).
+- **Strictly Forbidden:**
+  - Over-rounded Pixar *Luca* "Lego-block" proportions (`4.2–4.6` heads).
+  - SD chibi (`1:2–1:3`) or coarse mitten hands.
+  - Gaunt, aged, or hyper-realistic `7.5–8` head anatomy / sunken sockets / alpha hair cards.
+  - PS1/PS2 flat faceted low-poly, anime black ink outlines, or hard 2–3 band cel-shading.
+  - **Sculpting full human faces or bodies procedurally from raw Blender primitives in Python.**
+
+## 2. Locked Proportion Table (Measured Ground Truth from `_hairless.blend`)
+
+| Measurement | Male (`char_student_male_hairless`) | Female (`char_student_female_hairless`) | Target Range / Rule |
+|---|---|---|---|
+| Total height (grounded `Z = 0`) | **`1.685 m`** | **`1.633 m`** | Male `1.66–1.72 m` · Female `1.60–1.66 m` |
+| Head height (chin → crown) | **`0.289 m`** | **`0.272 m`** | **`5.5 – 6.2` heads** |
+| Actual head-to-body ratio | **`5.84` heads** | **`5.99` heads** | Natural youthful stylized ratio |
+| Head width × depth | `0.245 × 0.265 m` | `0.261 × 0.263 m` | Soft natural oval (no blockiness) |
+| Cranium ellipsoid center `(x, y, z)` | `(0.0, -0.020, 1.576)` | `(0.0, -0.025, 1.522)` | Synced to `cranium_fit.json` |
+| Cranium ellipsoid radii `(rx, ry, rz)` | `(0.106, 0.116, 0.108) m` | `(0.104, 0.120, 0.110) m` | Lump-free, `0` open scalp edges |
+| Pelvis bone `Z` | `0.782 m` | `0.832 m` | Smooth hip-to-leg transition (no protruding bulge) |
+| Neck bone `Z` | `1.289 m` | `1.290 m` | Clean seamless blend into torso |
+| `head` bone span `Z` | `1.407 – 1.700 m` | `1.369 – 1.640 m` | Parent bone for `hair_socket` |
+| `hair_socket` scale | `(1.0, 1.0, 1.0)` | `(0.9811, 1.0345, 1.0185)` | Canonical fit scale for all modular hairs |
+
+> **Grounding & Orientation:** Feet rest flat at `Z = 0` in Blender (`Y = 0` in Three.js), facing **`-Y`** in Blender (**`+Z`** in Three.js).
+
+## 3. Base-Mesh-First & Non-Destructive Rule
+
+1. **Always start from approved bases:** `assets-src/blender/scenes/char_student_{male,female}_hairless.blend` (for modular hair/outfit/animation work) or `*_v1.blend` (reference only — **NEVER overwrite `*_v1.blend`**).
+2. **If creating a new body archetype:** Start from a curated stylized human base mesh (e.g. `human-base-meshes-bundle-v1.4.1/`), re-proportion to `5.5–6.2` heads, never build organic human heads/bodies from boxes/spheres via script.
+3. **Hairless Skull Contract:**
+   - Must have **`0` open scalp edges** (`open_scalp_edges: 0`).
+   - Smooth ellipsoid cranium free of lumps, ridges, dents, or forehead steps.
+   - Sync vertex positions of the reconstructed scalp across **all shape keys** (`Basis`, `blink`, `smile`, `young_face`).
+   - After any `bmesh` hole fill, verify outward normals via dot-product against cranium center (never trust blind `recalc_face_normals` on partial domes).
+
+## 4. Uniforms & Official VNU-HCM Branding
+
+Reference `HinhanhgameUSSH/dongphuc-*.jpg` directly:
+
+- **Shirt Cut:** Polo worn **untucked (outside the pants)** — never fake tucked-in waists.
+- **Collar & Sleeves:** Continuous, seamless folded collar wrapping completely around the neck (`Front / Side / Back`), smooth integrated sleeve cuffs (no floating/cut half-shells).
+- **Pants Rule:** **Both male and female students wear matching long athletic PE pants** (`mat_uniform_bottom`). **No shorts on the female avatar.**
+- **3 Official Variants:**
+  1. `polo_blue_collar`: White polo, `#2B74C7` collar, diagonal navy/sky stripes.
+  2. `polo_white_collar`: Minimalist white polo with subtle diagonal side accents.
+  3. `pe_navy`: Navy `#1F3354` VNU-HCM PE shirt with sporty blue/white side stripes.
+- **Official Chest Logo (Left Chest):**
+  - Use **`HinhanhgameUSSH/VNUHCM_logo.svg`** (white-background version) on white polo shirts.
+  - Use **`HinhanhgameUSSH/logo_vnu.png`** (transparent PNG) on blue/navy shirts.
+  - **NEVER** hand-draw placeholder or synthetic text logos.
+
+## 5. Modular Hollow Hair Architecture (`hair_socket` + `cranium_fit.json`)
+
+All hairstyles are decoupled from the base body so players can customize hair freely:
+
+- **Storage & Naming:**
+  - Source: `assets-src/blender/scenes/hairs/hair_XX_<slug>.blend`
+  - Export: `apps/web/public/assets/models/hairs/hair_XX_<slug>.glb`
+  - Mesh name: `char_hair_XX_<slug>`
+- **Canonical Origin & Fit:** Origin placed at cranium center `(0, 0, 0)`, facing `-Y` in Blender (`+Z` in Three.js). Fit driven by `assets-src/blender/character_pipeline/cranium_fit.json` (`Male = 1.0×`).
+- **Hollow Hat Cavity (`"hõm như nón đội lên đầu"`):**
+  - Double-walled sculpted grooved shell with **`+2.6 mm` interior clearance** above the canonical cranium ellipsoid.
+  - Smooth outer sculpted clumps/locks + continuous fluted tails/buns/draped curtains (avoid thin kinked tubes or floating "spider-leg" strands).
+  - Zero skull poke-through on both Male and Female hairless bases.
+- **Default Hair Appearance:**
+  - Velvety-satin black (`#161418`, `Roughness 0.58`, `Specular IOR Level 0.24`, `Coat Weight 0.0`, `Metallic 0.0`).
+  - Avoid glossy chrome/silver sheen on black hair.
+- **Runtime Attachment (Three.js / R3F):**
+  - Attach the loaded hair scene/mesh directly as a child of the **`hair_socket`** node inside the base avatar (already bone-parented to `head` with per-gender fit scale baked in).
+  - Optional hairbands/ties use the `mat_accent` slot.
+
+## 6. Rigging, Shape Keys & Calibrated PBR Materials
+
+- **Armature:** Single 23-bone humanoid rig named **`arm_student`**:
+  `root`, `pelvis`, `spine_01`, `spine_02`, `spine_03`, `neck_01`, `head`, `clavicle_{l,r}`, `upperarm_{l,r}`, `lowerarm_{l,r}`, `hand_{l,r}`, `thigh_{l,r}`, `calf_{l,r}`, `foot_{l,r}`, `ball_{l,r}`.
+- **Skinning:** Max **4 bone influences per vertex**, normalized weights. Never animate detached rigid mesh nodes.
+- **Actions / Clips:** Current rest/relaxed pose is `pose_relaxed`; gameplay NLA/GLB clips use lowercase names: `idle`, `walk`, `run`, `jump`, `sit`, `wave`, `clap`, `cheer`, `dance`, plus optional sport clips (`swing`, `kick`, `shoot`).
+- **Shape Keys (Body Mesh):** `Basis`, `blink`, `smile`, `young_face` — preserve intact in every export.
+
+### Calibrated Material Slots (Measured from Approved `.blend`)
+
+| Slot | Roughness | Metallic | Specular | Coat | SSS | Texture / Notes |
+|---|---:|---:|---:|---:|---:|---|
+| `mat_skin` | `0.50` | `0.0` | `0.30` | `0.0` | `0.12` | `1024 px` warm youthful skin atlas |
+| `mat_eye` | `0.08` | `0.0` | `0.50` | `0.35` | `0.0` | `512 px` dark-brown iris + crisp catchlight |
+| `mat_hair` | `0.58` | `0.0` | `0.24` | `0.0` | `0.0` | Velvety-satin black `#161418` default |
+| `mat_uniform_top` | `0.78` | `0.0` | `0.16` | `0.0` | `0.0` | `1024 px` matte cotton + official VNU-HCM logo |
+| `mat_uniform_bottom` | `0.78` | `0.0` | `0.18` | `0.0` | `0.0` | Matte navy long PE pants |
+| `mat_accent` | `0.62` | `0.0` | `0.24` | `0.0` | `0.0` | `512 px` collar, stripes, hairbands |
+| `mat_shoes` (`shoe_*`) | `0.45–0.60` | `0.0` | `0.50` | `0.0` | `0.0` | White/blue/grey rounded sports sneaker |
+
+> Assign **explicit material slots** — never guess skin/hair regions by RGB thresholds at runtime.
+
+## 7. Budgets & 5-Angle Self-QA Gate
+
+- **Budgets (100-player web lobby):**
+  - Hairless student base: `15,000 – 20,000` tris (`~1.0–1.2 MB` uncompressed GLB before Draco; current `18,792` Male / `17,472` Female).
+  - Modular hair asset: `4,000 – 7,500` tris (`~120–175 KB` uncompressed GLB).
+  - Combined avatar: `<= 26,000` tris (`<= 1.5 MB` raw / `<= 0.5 MB` Draco-compressed).
+- **Mandatory Self-QA Before Showing User:**
+  1. **Hairless bases:** Render & inspect via `read_file` across **5 angles** — `Front (-Y)`, `3/4`, `Side`, `Back (+Y)`, `Top-Down (+Z)`. Confirm `0` open edges, billiard-smooth cranium, intact face expressions, and `Z = 0` grounding.
+  2. **Modular hairs:** Render & inspect **Front / Right / Back / Left / Hollow Cavity (`hõm`) / Fitted on Male & Female (`hair_socket`)**. Verify no metallic silver sheen, no floating strands, no skull poke-through, and clean silhouette against reference.
+  3. **User Delivery:** Present **annotated contact sheets** with clear ID codes (`H1`–`H9`, view labels, tris/KB stats) so the user can pinpoint any tweak quickly.

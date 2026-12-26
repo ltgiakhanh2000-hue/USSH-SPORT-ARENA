@@ -1,7 +1,9 @@
-# Bản thiết kế Tổng hợp: Chuẩn hóa Art Bible Pixar/Nintendo, Bộ 25 Skill Sạch Xung Đột & Migration Three.js
+# Bản thiết kế Giai đoạn 0: Chuẩn hóa Three.js & Bộ Skill (Cập nhật lên Art Bible v2.0)
 
-**Ngày cập nhật:** 26/12/2026  
-**Trạng thái:** Đã gỡ **10 skill gây xung đột**, tạo **Art Bible Rule (`always_on`)**, tạo **3 Project Skill chuyên biệt USSH**, tạo **`assets-src/blender/CONTRACT.md`**, bật plugin **Blender Lab MCP**, và **cài đặt bộ gói Three.js / R3F** vào `apps/web/package.json`. Chưa viết lại code `apps/web/src/game/` (route `/play` vẫn chạy Babylon.js 9 cho tới khi bắt đầu Giai đoạn 1).
+> **Lưu ý cập nhật (27/12/2026):** Tài liệu này ghi nhận mốc **Giai đoạn 0 (26/12/2026)**. Chuẩn mỹ thuật nhân vật, danh mục skill hiện hành (**21 skill**) và quy trình tối ưu luồng Agent mới nhất đã chuyển sang [05-artstyle-analysis-and-character-pipeline-v2.md](./05-artstyle-analysis-and-character-pipeline-v2.md).
+
+**Ngày cập nhật:** 27/12/2026  
+**Trạng thái:** Đã chuẩn hóa **Art Bible v2.0 (`always_on` rule)**, tinh gọn còn **`21` skill sạch xung đột**, hoàn thiện **2 nhân vật `_hairless` + 9 kiểu tóc đen modular (`05fe0b5`)**, bật plugin **Blender Lab MCP**, và **cài đặt bộ gói Three.js / R3F** vào `apps/web/package.json`. Route `/play` vẫn chạy Babylon.js 9 cho tới khi bắt đầu Giai đoạn 1.
 
 ---
 
@@ -9,8 +11,8 @@
 
 | Hạng mục | Quyết định hiện hành | Trạng thái |
 |---|---|---|
-| **Art Style — Nhân vật** | **Pixar *Luca* × *Nintendo Switch Sports*** — tỷ lệ **4.2–4.6 đầu** (`~1.68 m`), mặt bầu mềm + mắt sáng có catchlight, **Soft Stylized PBR** (không viền đen anime, không cel-band cắt gắt), **1 Armature xương chuẩn** | Đã khóa trong [art-direction-and-workflow.md](../../.agents/rules/art-direction-and-workflow.md) & [ussh-pixar-nintendo-character](../../.agents/skills/ussh-pixar-nintendo-character/SKILL.md) |
-| **Art Style — Môi trường** | **Real-Photo USSH → Pixar/Nintendo Harmonization** — giữ kiến trúc thật từ 21 ảnh `HinhanhgameUSSH/`, bevel mềm `0.02–0.06 m`, bảng màu làm dịu, bóng đổ ngoài trời xanh tím `#7A8FB8` | Đã khóa trong [ussh-realphoto-stylized-environment](../../.agents/skills/ussh-realphoto-stylized-environment/SKILL.md) |
+| **Art Style — Nhân vật** | **Stylized Vietnamese Youth PBR** — tỷ lệ **5.5–6.2 đầu** (đo thực tế: Nam `1.685 m` / `5.84` đầu, Nữ `1.633 m` / `5.99` đầu), **Base-Mesh-First**, **1 Armature 23 xương**, đầu trơn `_hairless` + **9 kiểu tóc đen modular (`hair_socket`)** *(thay thế Pixar Luca v1)* | Đã khóa trong [art-direction-and-workflow.md](../../.agents/rules/art-direction-and-workflow.md) & [ussh-stylized-character](../../.agents/skills/ussh-stylized-character/SKILL.md) |
+| **Art Style — Môi trường** | **Real-Photo USSH → Clean Daylight Stylized PBR** — giữ kiến trúc thật từ 21 ảnh `HinhanhgameUSSH/`, bevel mềm `0.02–0.06 m`, bảng màu làm dịu, bóng đổ ngoài trời xanh tím `#7A8FB8` | Đã khóa trong [ussh-realphoto-stylized-environment](../../.agents/skills/ussh-realphoto-stylized-environment/SKILL.md) |
 | **3D Engine Web** | **Three.js + `@react-three/fiber` (v9) + `@react-three/drei` (v10) + `postprocessing` + `@react-three/postprocessing` + `three-mesh-bvh`** | **Đã cài vào `@ussh/web`** (giữ tạm Babylon.js 9 cho `/play` tới khi migrate Giai đoạn 1) |
 | **Quy trình Blender** | **Hybrid:** Plugin chính thức **Blender Lab MCP** (tinh chỉnh & xem viewport trực quan) + Python script headless tái lập | Đã cài plugin **Blender**; hợp đồng kỹ thuật tại [CONTRACT.md](../../assets-src/blender/CONTRACT.md) |
 | **Kiểm chứng thị giác Web** | `threejs-headless-visual-verification` + `playwright-core 1.66.1` + Chrome cục bộ | Đã cài sẵn |
@@ -20,7 +22,7 @@
 
 ## 2. Kết quả Kiểm định & Tái cấu trúc Bộ Skill (`.agents/skills/`)
 
-Tổng số skill đang hoạt động: **25 skill** (`22` skill cộng đồng trong [skills-lock.json](../../skills-lock.json) + `3` Project Skill chuyên biệt cho USSH).
+Tổng số skill đang hoạt động (sau đợt kiểm định v2.0 ngày 27/12/2026): **`21` skill** (`18` skill kỹ thuật cộng đồng trong [skills-lock.json](../../skills-lock.json) + `3` Project Skill chuyên biệt cho USSH). Chi tiết đầy đủ lý do gỡ thêm 4 skill và Scope Guard xem tại [05-artstyle-analysis-and-character-pipeline-v2.md](./05-artstyle-analysis-and-character-pipeline-v2.md).
 
 ### 2.1. Đã gỡ bỏ **10 skill gây xung đột Art Style / góc nhìn**
 | Nhóm | Skill đã gỡ | Lý do |
@@ -31,15 +33,15 @@ Tổng số skill đang hoạt động: **25 skill** (`22` skill cộng đồng 
 ### 2.2. Đã tự biên soạn **3 Project Skill USSH** (Ưu tiên cao nhất sau Art Bible Rule)
 | Skill | Vai trò |
 |---|---|
-| `ussh-pixar-nintendo-character` | Bảng tỷ lệ `4.2–4.6` đầu (mét), topology khuôn mặt/tóc khối mềm, 3 đồng phục VNU-HCM/USSH tách slot vật liệu, Armature + NLA clips, Soft Stylized PBR, QA 3 góc |
+| `ussh-stylized-character` *(thay thế `ussh-pixar-nintendo-character`)* | Bảng tỷ lệ thực tế `5.5–6.2` đầu, Base-Mesh-First, đồng phục áo buông + quần dài nam/nữ + logo VNU-HCM thật, `hair_socket` + tóc đen modular có hõm, `arm_student` 23 xương + 4 shape keys, QA 5–6 góc |
 | `ussh-realphoto-stylized-environment` | Chuyển đổi 21 ảnh `HinhanhgameUSSH/` → bảng màu hòa sắc, tiêu chuẩn bevel, cây khuôn viên Việt Nam bo tròn mềm, lighting ban ngày & post-processing sạch |
 | `ussh-design-qa-workflow` | Điều phối 6 giai đoạn từ Brief/Contract → Hybrid Blender MCP/Python → QA 3 góc → GLB Y-up → Three.js/R3F + Third-Person BVH → Playwright Visual QA |
 
-### 2.3. Giữ lại **22 skill kỹ thuật thuần** (trung lập Art Style)
+### 2.3. Giữ lại **18 skill kỹ thuật thuần** (đã gỡ thêm 4 skill ở v2.0)
 - **Backend (1):** `colyseus`.
 - **Three.js Core từ `CloudAI-X/threejs-skills` (10):** `threejs-fundamentals`, `threejs-react-three-fiber`, `threejs-lighting`, `threejs-materials`, `threejs-textures`, `threejs-loaders`, `threejs-animation`, `threejs-shaders`, `threejs-postprocessing`, `threejs-performance`.
-- **Pipeline, Ánh sáng & QA từ `nicksonthc/ghibli-threejs` (5):** `threejs-blender-glb-pipeline`, `threejs-headless-visual-verification`, `threejs-webgl-performance-profiling`, `threejs-day-cycle-lighting`, `threejs-ghibli-sky-clouds` *(chỉ mượn kỹ thuật sky gradient + mây puff mềm; tông màu tuân theo Art Bible Rule)*.
-- **Blender Kỹ thuật từ `arjun988/blender-skills` (6):** `rigging`, `animation`, `asset-optimization`, `export-pipeline`, `environment-artist`, `vegetation-artist` *(chỉ mượn kỹ thuật UV/rig/LOD/export; quy chuẩn mỹ thuật & đặt tên tuân theo Art Bible Rule + `CONTRACT.md`)*.
+- **Pipeline, Ánh sáng & QA từ `nicksonthc/ghibli-threejs` (4):** `threejs-blender-glb-pipeline` *(Scope Guard)*, `threejs-headless-visual-verification`, `threejs-webgl-performance-profiling`, `threejs-day-cycle-lighting`. *(Đã gỡ `threejs-ghibli-sky-clouds` ở v2.0.)*
+- **Blender Kỹ thuật từ `arjun988/blender-skills` (3):** `rigging`, `animation`, `vegetation-artist` *(tất cả đều có Scope Guard; đã gỡ `environment-artist`, `asset-optimization`, `export-pipeline` ở v2.0).*
 
 ---
 
@@ -55,8 +57,8 @@ Tổng số skill đang hoạt động: **25 skill** (`22` skill cộng đồng 
 
 | Giai đoạn | Hạng mục chính | Kết quả nghiệm thu |
 |---|---|---|
-| **Giai đoạn 0 (Hoàn tất)** | Dọn 10 skill xung đột, tạo Art Bible Rule + 3 skill USSH + `CONTRACT.md`, cài plugin Blender MCP, cài gói NPM Three.js/R3F, đồng bộ docs | `typecheck` & `build` xanh, 25 skill sạch xung đột |
+| **Giai đoạn 0 (Hoàn tất)** | Dọn skill xung đột (còn 21 skill sạch), chốt Art Bible v2.0 + 3 skill USSH + `CONTRACT.md`, cài plugin Blender MCP, cài gói NPM Three.js/R3F, đồng bộ docs | `typecheck` & `build` xanh, 21 skill sạch xung đột |
 | **Giai đoạn 1 — Foundation & Visual Slice** | Dựng scene lõi R3F + ánh sáng ban ngày kiểu Nintendo, IBL bầu trời, bóng nhuộm `#7A8FB8`, bloom dịu + AA, vòng cây chân trời, nạp lại `.glb` theo trục `Y-up Right-Handed` | `/play` hiển thị nền Three.js sạch sáng, tiếp đất chuẩn |
 | **Giai đoạn 2 — Camera, Controller & Multiplayer** | Camera Third-person, di chuyển WASD + leo cầu thang/ramp bằng `three-mesh-bvh`, giữ nguyên `[E]`, `[M]`, `[Q]`, `[U]` và kết nối Colyseus 0.18 | Di chuyển mượt không kẹt mép, đồng bộ server OK |
-| **Giai đoạn 3 — Nâng cấp Nhân vật Pixar *Luca* & Cảnh vật** | Dựng lại avatar sinh viên chuẩn `4.2–4.6` đầu + Armature + 3 đồng phục + chớp mắt/rim light; nâng cấp bevel & texture roughness cho kiến trúc | Đạt chuẩn Pixar *Luca* × *Nintendo Switch Sports* đồng nhất |
+| **Giai đoạn 3 — Tích hợp Nhân vật Stylized Youth PBR & Cảnh vật** | Tích hợp 2 nhân vật `_hairless.glb` (`5.5–6.2` đầu, `arm_student` 23 xương) + gắn động 9 kiểu tóc đen qua `hair_socket`, bổ sung animation clips & nâng cấp bevel/roughness cho kiến trúc | Đạt chuẩn Art Bible v2.0 đồng nhất |
 | **Giai đoạn 4 — Automated Visual QA** | Script chụp đa góc bằng `playwright-core` + `threejs-headless-visual-verification` sau mỗi đợt chỉnh sửa | Zero lỗi console/shader, FPS ổn định |
