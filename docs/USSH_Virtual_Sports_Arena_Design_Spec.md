@@ -1,10 +1,10 @@
 # USSH Virtual Sports Arena – Tài liệu mô tả thiết kế
 
-**Phiên bản:** 0.3 – Bản cập nhật theo thống nhất thiết kế  
-**Ngày:** 23/12/2026  
-**Trạng thái:** Đặc tả ý tưởng và kiến trúc sơ bộ; chưa phải tài liệu triển khai chi tiết  
+**Phiên bản:** 0.4 – Đồng bộ Art Bible (Pixar *Luca* × *Nintendo Switch Sports*), Hybrid Blender Workflow & Three.js  
+**Ngày:** 26/12/2026  
+**Trạng thái:** Đặc tả chuẩn duy nhất (Single Source of Truth); đã cài gói Three.js/R3F và chuẩn hóa 25 skill; `/play` đang chuyển tiếp từ prototype Babylon.js 9  
 **Nền tảng mục tiêu:** Game 3D chạy trực tiếp trên trình duyệt máy tính  
-**Phong cách:** Third-person, Stylized Low-poly 3D, Social Multiplayer Sports
+**Phong cách:** Third-person, **Pixar *Luca* × *Nintendo Switch Sports* Soft Stylized PBR (nhân vật)** + **Real-Photo USSH Stylized Harmonization (môi trường)**, Social Multiplayer Sports
 
 ---
 
@@ -632,21 +632,21 @@ NPC thay thế không được tính là người chơi thật và không làm t
 
 | Lớp | Công nghệ | Trách nhiệm |
 |---|---|---|
-| 3D Game Client | Babylon.js | Scene, camera, nhân vật, hoạt ảnh, vật liệu, collision và render |
+| 3D Game Client | **Three.js + React Three Fiber (v9) + Drei (v10) + Postprocessing + `three-mesh-bvh`** *(đang chuyển tiếp từ prototype Babylon.js 9 tại `/play`)* | Scene, camera góc nhìn thứ ba, nhân vật Armature, hoạt ảnh, vật liệu Soft Stylized PBR, va chạm BVH và render |
 | Ngôn ngữ | TypeScript | Logic client/server có kiểu dữ liệu |
-| Frontend tooling | Vite hoặc cấu hình tương thích do AI Studio tạo | Build và chạy ứng dụng web |
+| Frontend tooling | Next.js 16 (App Router) + React 19 + Tailwind CSS v4 (Turbopack) | Build và chạy ứng dụng web |
 | Backend runtime | Node.js | Chạy logic server |
 | Multiplayer | Colyseus | Room, matchmaking, state synchronization, reconnection |
 | Network transport | WebSocket thông qua Colyseus | Giao tiếp thời gian thực hai chiều |
 | Database | PostgreSQL | Lưu dữ liệu bền vững |
-| 3D asset creation | Blender | Dựng/chỉnh sửa mô hình 3D và xuất GLB/GLTF |
+| 3D asset creation | Blender 5.3.1 (Hybrid: **Blender Lab MCP** + Python scripts headless) | Dựng/chỉnh sửa mô hình 3D theo `assets-src/blender/CONTRACT.md` và xuất GLB/GLTF |
 | Source control | Git + GitHub | Lịch sử thay đổi, backup mã nguồn và trao đổi giữa AI Studio/VS Code |
 
 Không cần dựng một WebSocket server độc lập khác chỉ để đồng bộ nhân vật. Colyseus đã sử dụng WebSocket làm transport mặc định và quản lý phần room/state ở tầng cao hơn.
 
 ## 9.2. Phân chia trách nhiệm
 
-### Babylon.js – Client
+### Three.js / React Three Fiber – Client *(mục tiêu; Babylon.js 9 đang ở `/play` chờ Giai đoạn 1 migration)*
 
 - Hiển thị bản đồ và nhân vật.
 - Điều khiển camera Third-person.
@@ -1056,7 +1056,9 @@ Thực hiện từng module, không viết lại hệ thống matchmaking dùng 
 - Game 3D chạy trên trình duyệt.
 - Phong cách Third-person.
 - Điều khiển WASD + chuột.
-- Babylon.js, Node.js, Colyseus, WebSocket thông qua Colyseus và PostgreSQL.
+- **Three.js + React Three Fiber (v9) + Drei (v10) + Postprocessing + `three-mesh-bvh`** (đã cài gói trong `@ussh/web`, chuyển đổi từ prototype Babylon.js 9), Node.js, Colyseus, WebSocket thông qua Colyseus và PostgreSQL.
+- **Chuẩn mỹ thuật thống nhất (always-on rule `.agents/rules/art-direction-and-workflow.md`):** Nhân vật theo tỷ lệ `4.2–4.6` đầu phong cách **Pixar *Luca* × *Nintendo Switch Sports*** (Soft Stylized PBR, 1 Armature chuẩn); môi trường bám 21 ảnh thực tế `HinhanhgameUSSH/` nhưng làm dịu màu sắc và bo cạnh mềm đồng bộ nhân vật; bóng đổ ngoài trời nhuộm xanh tím nhạt `#7A8FB8`.
+- **Quy trình Blender Hybrid:** Blender 5.3.1 kết hợp plugin **Blender Lab MCP** (tinh chỉnh & kiểm tra trực quan viewport) và script Python headless tái lập theo `assets-src/blender/CONTRACT.md`.
 - Sảnh chung tối đa 100 người trong demo.
 - Người ở sảnh không thấy avatar người trong khu thể thao riêng.
 - Mỗi môn có một khu vực lớn, bên trong nhiều sân con.

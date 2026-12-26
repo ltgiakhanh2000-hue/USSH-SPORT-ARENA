@@ -14,32 +14,11 @@
       "source": "arjun988/blender-skills",
       "sourceType": "github"
     },
-    "character-artist": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "759f7d1e6798cee05d4fea86d9172b5e7c3bb644cca85a17d7eee35b18a45f26",
-      "skillPath": ".claude/skills/character-artist/SKILL.md",
-      "source": "arjun988/blender-skills",
-      "sourceType": "github"
-    },
-    "chibi-style": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "b2e2a6de71439bb3ae1fc500773bc402338973f3be2299a6c4b622ac73f2c723",
-      "skillPath": ".claude/skills/chibi-style/SKILL.md",
-      "source": "arjun988/blender-skills",
-      "sourceType": "github"
-    },
     "colyseus": {
       "commit": "9e3ce1326a057f7f1edb71330e1cbb731b9e9536",
       "computedHash": "241e3318437d42ab6ee8faeedf4c03dee323e327892fc4f7a4c543858c6d76ea",
       "skillPath": "SKILL.md",
       "source": "colyseus/skill",
-      "sourceType": "github"
-    },
-    "cozy-wholesome-mood": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "6adbbcc994dc1a90e1d2531b9522d956ef522a356d235ec12859334901293224",
-      "skillPath": ".claude/skills/cozy-wholesome-mood/SKILL.md",
-      "source": "arjun988/blender-skills",
       "sourceType": "github"
     },
     "environment-artist": {
@@ -56,31 +35,10 @@
       "source": "arjun988/blender-skills",
       "sourceType": "github"
     },
-    "genre-racing-sports": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "f8268f51f8e45d326f35e2aa30b097515dd6c40a8621bb3e847d8cb5d8ce3bfe",
-      "skillPath": ".claude/skills/genre-racing-sports/SKILL.md",
-      "source": "arjun988/blender-skills",
-      "sourceType": "github"
-    },
-    "lowpoly-style": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "7fc2335bd79496dfbd32de8f74d7500814895c0f80a3e7ceba8447b10a816255",
-      "skillPath": ".claude/skills/lowpoly-style/SKILL.md",
-      "source": "arjun988/blender-skills",
-      "sourceType": "github"
-    },
     "rigging": {
       "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
       "computedHash": "40076496e897685d2c394a34058e12e60eed244d4de783120ec914353df74971",
       "skillPath": ".claude/skills/rigging/SKILL.md",
-      "source": "arjun988/blender-skills",
-      "sourceType": "github"
-    },
-    "stylized-style": {
-      "commit": "7b6c2b12b00c9774d4e504f785db32ce9761f250",
-      "computedHash": "50652c0a2ebe67d89652f72e5e4e6080d78b1d08ce255936350c78fd8b0582eb",
-      "skillPath": ".claude/skills/stylized-style/SKILL.md",
       "source": "arjun988/blender-skills",
       "sourceType": "github"
     },
@@ -105,13 +63,6 @@
       "source": "nicksonthc/ghibli-threejs",
       "sourceType": "github"
     },
-    "threejs-first-person-bvh-walk": {
-      "commit": "7bf1a5858914d70f9e308df55dc91aa09f608322",
-      "computedHash": "aa219b0e9223ffe58fdef179e2d01f7b3a6ccd24fa7aa9d6cf755848cf0e40f6",
-      "skillPath": "skills/threejs-first-person-bvh-walk/SKILL.md",
-      "source": "nicksonthc/ghibli-threejs",
-      "sourceType": "github"
-    },
     "threejs-fundamentals": {
       "commit": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
       "computedHash": "b84e9a843942805948af3d5895236764a5fe3905623fc58dcb739b9584f627dd",
@@ -123,13 +74,6 @@
       "commit": "7bf1a5858914d70f9e308df55dc91aa09f608322",
       "computedHash": "04b242061d3b72ddec7c5b5867c70b628a6ab417139c91fbcc087b27bba3ff2e",
       "skillPath": "skills/threejs-ghibli-sky-clouds/SKILL.md",
-      "source": "nicksonthc/ghibli-threejs",
-      "sourceType": "github"
-    },
-    "threejs-ghibli-toon-shading": {
-      "commit": "7bf1a5858914d70f9e308df55dc91aa09f608322",
-      "computedHash": "73c199c984fed16a1ce35a16b537f1e72d072a8ee570aef4fed4480da478011c",
-      "skillPath": "skills/threejs-ghibli-toon-shading/SKILL.md",
       "source": "nicksonthc/ghibli-threejs",
       "sourceType": "github"
     },
@@ -173,20 +117,6 @@
       "computedHash": "9063645a48892eb79dcf9b2a7995befdb05c36913cdaa4ce309dca7d73cb77a9",
       "skillPath": "skills/threejs-postprocessing/SKILL.md",
       "source": "CloudAI-X/threejs-skills",
-      "sourceType": "github"
-    },
-    "threejs-postprocessing-anime-grade": {
-      "commit": "7bf1a5858914d70f9e308df55dc91aa09f608322",
-      "computedHash": "2dabe8d20f6be12c415c8a7b8dcdc61a5ff5634412b317af71a3e7a14f17adaa",
-      "skillPath": "skills/threejs-postprocessing-anime-grade/SKILL.md",
-      "source": "nicksonthc/ghibli-threejs",
-      "sourceType": "github"
-    },
-    "threejs-procedural-vegetation": {
-      "commit": "7bf1a5858914d70f9e308df55dc91aa09f608322",
-      "computedHash": "aaefab01204eac297c02084fe6eaca38747169d81972859e21a8273fae4bd0b2",
-      "skillPath": "skills/threejs-procedural-vegetation/SKILL.md",
-      "source": "nicksonthc/ghibli-threejs",
       "sourceType": "github"
     },
     "threejs-react-three-fiber": {
