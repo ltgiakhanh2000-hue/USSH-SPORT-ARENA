@@ -17,5 +17,8 @@
     "test": "pnpm -r --if-present test",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose stop postgres"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }
