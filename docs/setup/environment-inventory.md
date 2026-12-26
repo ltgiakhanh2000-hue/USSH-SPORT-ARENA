@@ -17,7 +17,7 @@
 | Docker Desktop | Có sẵn (đã bật) | `4.101.0` | Image cache sẵn `postgres:16-alpine` |
 | PostgreSQL Server (native Windows) | Chưa cài | — | Sử dụng Docker Compose (`postgres:16-alpine`) theo phê duyệt |
 | `psql` CLI (native Windows) | Chưa cài trong PATH | — | Có sẵn bên trong container `ussh-sports-arena-postgres` |
-| Blender | Chưa cài | — | Chưa cần ở giai đoạn scaffold framework |
+| Blender | Đã cài đặt (23/12/2026, qua `winget`) | `5.3.1` | `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` — dùng để dựng & xuất 8 mô hình `.glb` tại `apps/web/public/assets/models/` qua script tái lập `assets-src/blender/build_arena_assets.py` |
 
 ## 2. Container & Cổng mạng
 
@@ -36,6 +36,5 @@
 
 ## 4. Rủi ro & Hạn chế ghi nhận
 
-- Chưa có mô hình 3D (`.glb`/`.gltf`), texture, animation hoặc audio; toàn bộ 21 ảnh trong `HinhanhgameUSSH/` là ảnh tham chiếu thực tế.
-- Chưa cài Blender; khi bước sang giai đoạn dựng mesh kiến trúc USSH theo ảnh thực tế, cần xác nhận quy trình Blender/GLB hoặc công cụ 3D phù hợp.
+- Đã dựng & xuất 13 mô hình 3D (`.glb`, tổng dung lượng ~647 KB) từ Blender 5.3.1 (`assets-src/blender/build_arena_assets.py` → `apps/web/public/assets/models/`): `arena_roof_and_trusses.glb` (mái vòm mở rộng không mái che nhỏ), `stadium_seat.glb`, `player_bench.glb`, `air_cooler.glb`, `curved_exterior_stair.glb`, `futsal_goal.glb`, `basketball_hoop.glb`, `badminton_net.glb`, `campus_tree.glb`, `campus_bush.glb`, `campus_lamp.glb`, `stone_bench.glb`, `outdoor_fitness.glb`. File nguồn `.blend` được lưu tại `assets-src/blender/scenes/`. Chưa có file audio riêng.
 - `apps/server` có file `.env` cục bộ (đã gitignore) dùng thông tin dev nội bộ khớp `docker-compose.yml`; trước khi triển khai ngoài local cần đổi sang mật khẩu mạnh và cấu hình TLS/firewall riêng.

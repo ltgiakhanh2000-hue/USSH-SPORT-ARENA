@@ -155,19 +155,19 @@ Tương tác:
 - Trò chuyện với người chơi/NPC đang ở cùng khu vực.
 - Đi vào nhà thi đấu qua cổng chính.
 
-## 3.3. Entrance & Viewing Hall – Sảnh nhà thi đấu
+## 3.3. Entrance & Viewing Hall – Sảnh nhà thi đấu (Cập nhật: Lối vào mở hoàn toàn)
+
+> **Cập nhật đã thống nhất (23/12/2026):** Đã **bỏ hoàn toàn "màn chắn" (tường/vách kính/rào ngăn)** tại lối vào sân thi đấu trung tâm để sảnh chờ trở thành không gian mở, cho phép người chơi tự do đi bộ tham quan cả khuôn viên bên ngoài lẫn bên trong nhà thi đấu.
 
 Thành phần:
 
-- Cổng chính mở để đi vào khu vực bên trong.
-- Hai cửa dẫn đến khu vực WC.
-- Sảnh và bảng thông tin thể thao.
-- Khu vực quan sát kiến trúc sân chính.
-- Một bức tường, vách kính hoặc rào ngăn để người chơi không tự ý bước vào sân thi đấu trung tâm.
+- Cổng chính và hành lang trung tâm **mở hoàn toàn** đi thẳng từ sân trước vào mặt sân đa năng (không có rào chắn vật lý).
+- Hai cửa dẫn đến khu vực WC bố trí gọn ở hai bên vách hầm lối vào (`WC Nam` / `WC Nữ`).
+- Bảng thông tin / kiosk chọn môn thể thao đặt sát vách phải hành lang (không cản lối đi giữa).
+- Hai cầu thang trong nhà hai bên hầm lối vào dẫn trực tiếp lên khán đài ghế xanh – đỏ và hành lang tầng trên (có chữ `USSH` 3D).
+- Mặt sân đa năng bên trong được tham quan tự do ở sảnh chờ chung; quy tắc tách biệt hiển thị (`StateView`) chỉ áp dụng khi người chơi đăng ký và chuyển vào các `SportVenueRoom` riêng của từng môn.
 
-Mục đích của khu vực này là điều hướng người chơi đến các môn thể thao, không phải biến thành một sân đấu.
-
-Khi đến điểm tương tác, người chơi mở menu chọn môn thể thao. Không cần bắt buộc avatar phải đi bộ xuyên qua toàn bộ sân chính để đến sân con.
+Khi đến kiosk hoặc mở phím tắt `[M]`, người chơi vẫn có thể mở nhanh menu chọn môn thể thao mà không bắt buộc đi xuyên hết mặt sân.
 
 ## 3.4. Sport Venue – Khu vực lớn theo từng môn
 

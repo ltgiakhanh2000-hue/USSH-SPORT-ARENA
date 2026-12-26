@@ -1,2 +1,5 @@
-// Placeholder for future WASD, mouse, and pointer-lock controls.
-export {};
+export {
+  createPlayerController,
+  type PlayerActivityMode,
+  type PlayerControllerHandle,
+} from "./createPlayerController";

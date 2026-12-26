@@ -1,2 +1,7 @@
-// Placeholder for future GLB/GLTF asset registry and loaders.
-export {};
+export {
+  loadArenaModels,
+  spawnModelInstance,
+  buildInstancedStadiumSeats,
+  type LoadedArenaModels,
+  type SeatTransform,
+} from "./loadArenaModels";

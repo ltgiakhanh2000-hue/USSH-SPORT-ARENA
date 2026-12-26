@@ -1,2 +1,4 @@
-// Placeholder for future third-person camera controller.
-export {};
+export {
+  createThirdPersonCamera,
+  type ThirdPersonCameraHandle,
+} from "./createThirdPersonCamera";
