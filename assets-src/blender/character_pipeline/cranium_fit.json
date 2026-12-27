@@ -17,7 +17,7 @@
     ],
     "crown_top_z": 1.6785,
     "tris": 18792,
-    "glb_mb": 1.084,
+    "glb_mb": 1.037,
     "open_scalp_edges": 0,
     "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_male_hairless.blend",
     "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_male_hairless.glb"
@@ -40,7 +40,7 @@
     ],
     "crown_top_z": 1.632,
     "tris": 17472,
-    "glb_mb": 1.027,
+    "glb_mb": 0.987,
     "open_scalp_edges": 0,
     "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_female_hairless.blend",
     "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_female_hairless.glb"

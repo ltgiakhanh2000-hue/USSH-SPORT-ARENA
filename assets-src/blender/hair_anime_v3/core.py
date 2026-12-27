@@ -1,9 +1,9 @@
-"""Shared core module for USSH Anime Ribbon Hair Pipeline (v2).
+"""Shared core module for USSH Sculpted Anime Hair Pipeline (v3).
 
 Coordinate Frame (Head Frame):
   - Loaded in default POSE mode (pose_relaxed) so hair_socket is upright & symmetric:
-      Male:   O = (0.0, -0.020, 1.576), scale = (1.0, 1.0, 1.0)
-      Female: O = (0.0, -0.025, 1.522), scale = (0.9811, 1.0345, 1.0185)
+      Male:   O = (0.0, -0.020, 1.57325), scale = (1.0, 1.0, 1.0)
+      Female: O = (0.0, -0.025, 1.522),   scale = (0.9811, 1.0345, 1.0451)
   - Origin O = hair_socket.matrix_world.translation
   - +Z up, -Y front (face), +X character's left.
   - Export transform to hair_socket local space:  X = S.inverted() @ Matrix.Translation(O)
@@ -15,7 +15,6 @@ import math
 import os
 from typing import Dict, List, Optional, Tuple
 
-import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -61,7 +60,7 @@ class Base:
     """Approved hairless student base in POSE mode with BVH + smoothed skull/ear radius maps."""
 
     AZ = np.arange(-180.0, 181.0, 3.0)
-    EL = np.arange(-75.0, 91.0, 3.0)
+    EL = np.arange(-78.0, 91.0, 3.0)
 
     def __init__(self, gender: str):
         self.gender = gender
@@ -80,7 +79,7 @@ class Base:
         pre = "char_m_" if gender == "male" else "char_f_"
         V: List[Vector] = []
         F: List[List[int]] = []
-        for nm in ("body", "collar"):
+        for nm in ("body", "collar", "eyes"):
             o = bpy.data.objects.get(pre + nm)
             if not o:
                 continue
@@ -95,7 +94,6 @@ class Base:
         self.F = F
         self.bvh = BVHTree.FromPolygons(V, F)
 
-        # Separate body-only eye bounds for QA reporting
         eye_o = bpy.data.objects.get(pre + "eyes")
         if eye_o:
             ev = eye_o.evaluated_get(dg)
@@ -107,6 +105,7 @@ class Base:
         else:
             self.eye_z_min, self.eye_z_max = -0.072, 0.012
 
+        # Separate body-only raycast BVH so cranium map excludes eye offsets if needed
         self._build_radius_maps()
 
     def _build_radius_maps(self) -> None:
@@ -118,17 +117,16 @@ class Base:
                 if h[0] is not None:
                     R[i, j] = h[3]
         R = np.where(np.isnan(R), np.nanmedian(R), R)
-        # Enforce strict left-right symmetry
         R = 0.5 * (R + R[:, ::-1])
         self.Rraw = R.copy()
 
-        # 7x7 median filter strips ear spikes to recover clean underlying cranium
+        # 7x7 median strips ear spikes to recover clean underlying cranium
         P_ = np.pad(R, 3, mode="edge")
         med = np.array(
             [[np.median(P_[i : i + 7, j : j + 7]) for j in range(R.shape[1])] for i in range(R.shape[0])],
             dtype=np.float64,
         )
-        Rs = np.where(np.abs(R - med) > 0.0055, med, R)
+        Rs = np.where(np.abs(R - med) > 0.0052, med, R)
         for _ in range(3):
             P_ = np.pad(Rs, 1, mode="edge")
             Rs = (
@@ -140,13 +138,13 @@ class Base:
             ) / 8.0
         self.Rs = Rs
 
-        # Ear / side bulge protrusion map (smoothly dilated for clean clearance without bumps)
+        # Ear / side bulge protrusion map (dilated & smoothed for clean hugging clearance)
         ex = np.maximum(R - Rs, 0.0)
-        ex[:, np.abs(AZ) < 58.0] = 0.0
-        ex[EL < -46.0, :] = 0.0
-        ex[EL > 32.0, :] = 0.0
+        ex[:, np.abs(AZ) < 55.0] = 0.0
+        ex[EL < -48.0, :] = 0.0
+        ex[EL > 34.0, :] = 0.0
         dil = ex.copy()
-        for _ in range(4):
+        for _ in range(5):
             P_ = np.pad(dil, 1, mode="edge")
             dil = np.maximum.reduce(
                 [P_[1:-1, 1:-1], P_[:-2, 1:-1], P_[2:, 1:-1], P_[1:-1, :-2], P_[1:-1, 2:]]
@@ -165,7 +163,7 @@ class Base:
     def _bil(self, M: np.ndarray, az: float, el: float) -> float:
         AZ, EL = self.AZ, self.EL
         x = clamp((az + 180.0) / 3.0, 0.0, len(AZ) - 1.001)
-        y = clamp((el + 75.0) / 3.0, 0.0, len(EL) - 1.001)
+        y = clamp((el + 78.0) / 3.0, 0.0, len(EL) - 1.001)
         j, i = int(x), int(y)
         u, v = x - j, y - i
         return float(
@@ -177,20 +175,23 @@ class Base:
         az_w = ((az + 180.0) % 360.0) - 180.0
         return self._bil(self.Rs, az_w, el) + ear * self._bil(self.Rear, az_w, el)
 
+    def raw_radius(self, az: float, el: float) -> float:
+        az_w = ((az + 180.0) % 360.0) - 180.0
+        return self._bil(self.Rraw, az_w, el)
+
     def ear_offset(self, az: float, el: float) -> float:
         az_w = ((az + 180.0) % 360.0) - 180.0
         return self._bil(self.Rear, az_w, el)
 
-    def signed_dist(self, p: Vector, max_dist: float = 0.12) -> Tuple[float, Optional[Vector], Optional[Vector]]:
-        """Signed distance to body/collar BVH (>0 outside, <0 inside)."""
-        loc, nor, _, dist = self.bvh.find_nearest(p, max_dist)
+    def signed_dist(self, p: Vector, max_dist: float = 0.14) -> Tuple[float, Optional[Vector], Optional[Vector]]:
+        """Signed distance to body/collar/eyes BVH (>0 outside, <0 inside)."""
+        loc, nor, _, _ = self.bvh.find_nearest(p, max_dist)
         if loc is None:
             return max_dist, None, None
         s = (p - loc).dot(nor)
         return float(s), loc, nor
 
-    def push_out(self, p: Vector, margin: float = 0.0025, max_dist: float = 0.12) -> Vector:
-        """Keep a point outside body/collar by at least `margin` metres."""
+    def push_out(self, p: Vector, margin: float = 0.0028, max_dist: float = 0.14) -> Vector:
         sd, loc, nor = self.signed_dist(p, max_dist)
         if loc is not None and nor is not None and sd < margin:
             return loc + nor * margin
@@ -198,7 +199,7 @@ class Base:
 
 
 # ---------------------------------------------------------------------------
-# Calibrated Cycles Studio Renderer (matches preview_studio.py)
+# Calibrated Cycles AgX Studio Renderer (Velvety F4 Readability)
 # ---------------------------------------------------------------------------
 
 def _add_area(
@@ -223,17 +224,25 @@ def _add_area(
 
 def setup_studio(
     res: int = 600,
-    samples: int = 24,
-    bg: Tuple[float, float, float] = (0.52, 0.56, 0.62),
-    bg_strength: float = 0.55,
-    exposure: float = 0.05,
+    samples: int = 28,
+    bg: Tuple[float, float, float] = (0.58, 0.62, 0.68),
+    bg_strength: float = 0.62,
+    exposure: float = 0.08,
+    use_denoising: bool = False,
 ) -> bpy.types.Scene:
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.use_denoising = False
+    sc.cycles.adaptive_threshold = 0.03
+    sc.cycles.use_denoising = use_denoising
+    if use_denoising:
+        try:
+            sc.cycles.denoiser = "OPENIMAGEDENOISE"
+            sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+        except Exception:
+            sc.cycles.use_denoising = False
     sc.cycles.max_bounces = 4
     sc.cycles.diffuse_bounces = 2
     sc.cycles.glossy_bounces = 2
@@ -249,107 +258,139 @@ def setup_studio(
     sc.render.resolution_y = res
     sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
 
-    world = bpy.data.worlds.get("USSH_AnimeHairWorld") or bpy.data.worlds.new("USSH_AnimeHairWorld")
-    sc.world = world
-    world.use_nodes = True
-    nt = world.node_tree
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("StudioWorld")
+    sc.world.use_nodes = True
+    nt = sc.world.node_tree
     nt.nodes.clear()
     bg_n = nt.nodes.new("ShaderNodeBackground")
-    bg_n.inputs["Color"].default_value = (*bg, 1.0)
+    bg_n.inputs["Color"].default_value = (bg[0], bg[1], bg[2], 1.0)
     bg_n.inputs["Strength"].default_value = bg_strength
     out_n = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(bg_n.outputs["Background"], out_n.inputs["Surface"])
 
-    for obj in list(bpy.data.objects):
-        if obj.type == "LIGHT":
-            bpy.data.objects.remove(obj, do_unlink=True)
+    # Remove previous studio lights/cameras
+    for o in list(sc.objects):
+        if o.type in ("LIGHT", "CAMERA") and o.name.startswith("qa_"):
+            bpy.data.objects.remove(o, do_unlink=True)
+
     return sc
 
 
-def shoot_views(
-    head_origin: Vector,
-    slug: str,
-    views: List[Tuple[str, float, float]],
+def _ensure_cam(scene: bpy.types.Scene, lens: float = 68.0) -> bpy.types.Object:
+    cam = bpy.data.objects.get("qa_cam")
+    if cam is None:
+        cd = bpy.data.cameras.new("qa_cam")
+        cam = bpy.data.objects.new("qa_cam", cd)
+        scene.collection.objects.link(cam)
+    cam.data.lens = lens
+    cam.data.clip_start = 0.05
+    cam.data.clip_end = 50.0
+    scene.camera = cam
+    return cam
+
+
+def _add_dark_dummy(base: Base) -> bpy.types.Object:
+    old = bpy.data.objects.get("_qa_dummy")
+    if old:
+        bpy.data.objects.remove(old, do_unlink=True)
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=1.0)
+    rx = base.radius(90.0, 0.0, ear=0.0) * 0.96
+    ry = base.radius(180.0, 0.0, ear=0.0) * 0.96
+    rz = base.radius(0.0, 90.0, ear=0.0) * 0.96
+    for v in bm.verts:
+        v.co = Vector((v.co.x * rx, v.co.y * ry, v.co.z * rz)) + base.O
+    me = bpy.data.meshes.new("_qa_dummy")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    mat = bpy.data.materials.get("_qa_dummy_mat") or bpy.data.materials.new("_qa_dummy_mat")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = (0.015, 0.015, 0.018, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.95
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    me.materials.append(mat)
+    obj = bpy.data.objects.new("_qa_dummy", me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def render_hair_views(
+    base: Base,
+    hair_obj: bpy.types.Object,
     out_dir: str,
-    target_offset: Tuple[float, float, float] = (0.0, 0.0, -0.04),
-    dist: float = 0.72,
-    lens: float = 68.0,
-    res: int = 600,
-    samples: int = 24,
-) -> List[str]:
-    """Render turnaround views orbiting around head_origin + target_offset."""
-    sc = setup_studio(res=res, samples=samples)
-    tw = head_origin + Vector(target_offset)
+    slug: str,
+    views: Tuple[str, ...] = ("front", "q34", "side", "back", "cavity"),
+    res: int = 640,
+    samples: int = 32,
+    use_denoising: bool = False,
+    tgt_z_off: float = -0.025,
+    dist_mul: float = 1.0,
+) -> Dict[str, str]:
+    """Render hair fitted on the POSE-mode character + underside cavity view."""
+    os.makedirs(out_dir, exist_ok=True)
+    sc = setup_studio(res=res, samples=samples, use_denoising=use_denoising)
+    cam = _ensure_cam(sc, lens=68.0)
 
-    cam_obj = bpy.data.objects.get("_qa_cam")
-    if not cam_obj:
-        cd = bpy.data.cameras.new("_qa_cam")
-        cd.clip_start = 0.05
-        cd.clip_end = 50.0
-        cam_obj = bpy.data.objects.new("_qa_cam", cd)
-        sc.collection.objects.link(cam_obj)
-    cam_obj.data.lens = lens
-    sc.camera = cam_obj
+    O = base.O
+    tgt = Vector((O.x, O.y, O.z + tgt_z_off))
+    base_dist = 0.90 * dist_mul
 
-    paths: List[str] = []
-    for label, az, el in views:
-        for obj in list(bpy.data.objects):
-            if obj.type == "LIGHT":
-                bpy.data.objects.remove(obj, do_unlink=True)
+    # Soft 3-point + subtle back-fill lights at 2.3–2.6 m (prevents blown highlights & void blacks)
+    _add_area(sc, "qa_key", (tgt.x + 1.15, tgt.y - 1.95, tgt.z + 1.05), tgt, 135.0, (1.00, 0.96, 0.92), 1.35)
+    _add_area(sc, "qa_fill", (tgt.x - 1.55, tgt.y - 1.45, tgt.z + 0.55), tgt, 72.0, (0.86, 0.92, 1.00), 1.60)
+    _add_area(sc, "qa_rim_l", (tgt.x - 1.35, tgt.y + 1.75, tgt.z + 0.85), tgt, 92.0, (0.94, 0.97, 1.00), 1.35)
+    _add_area(sc, "qa_rim_r", (tgt.x + 1.35, tgt.y + 1.75, tgt.z + 0.85), tgt, 88.0, (1.00, 0.95, 0.90), 1.35)
+    _add_area(sc, "qa_back_fill", (tgt.x, tgt.y + 2.25, tgt.z + 0.35), tgt, 60.0, (0.92, 0.95, 1.00), 1.75)
 
-        # 3-point calibrated rig positioned 2.2-2.6 m from head center (matches preview_studio.py)
-        _add_area(sc, "key", tw + dirv(az + 36.0, el + 28.0) * 2.35, tw, 140.0, (1.0, 0.96, 0.91), 1.65)
-        _add_area(sc, "fill", tw + dirv(az - 52.0, el + 8.0) * 2.55, tw, 65.0, (0.84, 0.91, 1.0), 2.1)
-        _add_area(sc, "rim", tw + dirv(az + 148.0, el + 32.0) * 2.25, tw, 95.0, (0.95, 0.97, 1.0), 1.45)
+    view_defs = {
+        "front": (Vector((0.0, -base_dist, 0.03)), tgt, 68.0),
+        "q34": (Vector((base_dist * 0.62, -base_dist * 0.78, 0.05)), tgt, 68.0),
+        "side": (Vector((base_dist * 1.04, 0.0, 0.02)), tgt, 68.0),
+        "back": (Vector((0.0, base_dist * 1.04, 0.04)), tgt, 68.0),
+    }
 
-        cam_obj.location = tw + dirv(az, el) * dist
-        cam_obj.rotation_euler = (tw - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
-        p = os.path.join(out_dir, f"{slug}_{label}.png")
+    paths: Dict[str, str] = {}
+    for vn in views:
+        if vn == "cavity":
+            continue
+        off, t, lens = view_defs[vn]
+        cam.data.lens = lens
+        cam.location = t + off
+        cam.rotation_euler = (t - cam.location).to_track_quat("-Z", "Y").to_euler()
+        p = os.path.join(out_dir, f"{slug}_{vn}.png")
         sc.render.filepath = p
         bpy.ops.render.render(write_still=True)
-        paths.append(p)
+        paths[vn] = p
+
+    if "cavity" in views:
+        # Hide body/eyes/collar/shoes and show underside hollow cavity against dark dummy
+        hidden = []
+        for o in sc.objects:
+            if o.type == "MESH" and o is not hair_obj and not o.hide_render:
+                o.hide_render = True
+                hidden.append(o)
+        dummy = _add_dark_dummy(base)
+        cav_tgt = Vector((O.x, O.y, O.z + tgt_z_off * 0.5))
+        _add_area(sc, "qa_bot", (cav_tgt.x, cav_tgt.y - 0.85, cav_tgt.z - 1.35), cav_tgt, 65.0, (0.95, 0.97, 1.00), 1.25)
+        cam.data.lens = 58.0
+        cd = 0.68 * dist_mul
+        cam.location = cav_tgt + Vector((cd * 0.50, -cd * 0.62, -cd * 0.70))
+        cam.rotation_euler = (cav_tgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+        p = os.path.join(out_dir, f"{slug}_cavity.png")
+        sc.render.filepath = p
+        bpy.ops.render.render(write_still=True)
+        paths["cavity"] = p
+        bpy.data.objects.remove(dummy, do_unlink=True)
+        for o in hidden:
+            o.hide_render = False
+
     return paths
-
-
-def shoot_cavity(
-    hair_obj: bpy.types.Object,
-    out_path: str,
-    target: Tuple[float, float, float] = (0.0, 0.01, 0.02),
-    cam_loc: Tuple[float, float, float] = (0.34, -0.40, -0.44),
-    res: int = 600,
-    samples: int = 24,
-) -> str:
-    """Render standalone hollow underside cavity view of the hair object."""
-    sc = setup_studio(res=res, samples=samples, bg=(0.30, 0.34, 0.39), bg_strength=0.65, exposure=0.10)
-    hidden = []
-    for obj in bpy.data.objects:
-        if obj.type == "MESH" and obj is not hair_obj:
-            hidden.append((obj, obj.hide_render))
-            obj.hide_render = True
-
-    # Shift hair temporarily to world origin for clean cavity framing if parented
-    tgt_w = hair_obj.matrix_world @ Vector(target)
-    loc_w = hair_obj.matrix_world @ Vector(cam_loc)
-    _add_area(sc, "ckey", loc_w + Vector((0.4, -0.6, -0.3)) * 2.0, tgt_w, 120.0, (1.0, 0.97, 0.93), 1.5)
-    _add_area(sc, "cfill", loc_w + Vector((-0.8, 0.3, -0.4)) * 2.0, tgt_w, 75.0, (0.85, 0.91, 1.0), 1.8)
-    _add_area(sc, "crim", tgt_w + Vector((0.0, 1.6, 1.2)), tgt_w, 80.0, (0.95, 0.97, 1.0), 1.4)
-
-    cam_obj = bpy.data.objects.get("_qa_cam")
-    if not cam_obj:
-        cd = bpy.data.cameras.new("_qa_cam")
-        cd.clip_start = 0.05
-        cd.clip_end = 50.0
-        cam_obj = bpy.data.objects.new("_qa_cam", cd)
-        sc.collection.objects.link(cam_obj)
-    cam_obj.data.lens = 58.0
-    cam_obj.location = loc_w
-    cam_obj.rotation_euler = (tgt_w - loc_w).to_track_quat("-Z", "Y").to_euler()
-    sc.camera = cam_obj
-
-    sc.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-
-    for obj, prev in hidden:
-        obj.hide_render = prev
-    return out_path
