@@ -116,29 +116,58 @@ def _add_dark_silhouette_dummy(radii: Vector) -> bpy.types.Object:
     return obj
 
 
-def _build_one_hair(style: Dict, radii: Vector) -> Dict:
+def _build_one_hair(style: Dict, radii: Vector, fitted_only: bool = False) -> Dict:
     slug = style["slug"]
-    print(f"\n=== Building modular hair: {slug} ===")
+    blend_path = HAIRS_BLEND_DIR / f"{slug}.blend"
+    glb_path = HAIRS_GLB_DIR / f"{slug}.glb"
+    if fitted_only and blend_path.exists() and glb_path.exists():
+        # Fast path: only re-render *_fitted.png mounted on updated hairless bases!
+        target_gender = style["target"]
+        base_blend = SCENES_DIR / f"char_student_{target_gender}_hairless.blend"
+        bpy.ops.wm.open_mainfile(filepath=str(base_blend))
+        with bpy.data.libraries.load(str(blend_path), link=False) as (df, dt):
+            dt.objects = [f"char_{slug}"]
+        h_obj = dt.objects[0]
+        tris = sum(max(0, len(p.vertices) - 2) for p in h_obj.data.polygons)
+        mats_used = [m.name for m in h_obj.data.materials]
+        glb_kb = glb_path.stat().st_size / 1024.0
+        bpy.context.scene.collection.objects.link(h_obj)
+        sock = bpy.data.objects["hair_socket"]
+        h_obj.parent = sock
+        h_obj.matrix_parent_inverse = Matrix.Identity(4)
+        h_obj.location = (0.0, 0.0, 0.0)
+        h_obj.rotation_euler = (0.0, 0.0, 0.0)
+        h_obj.scale = (1.0, 1.0, 1.0)
+        bpy.context.view_layer.update()
+
+        cam = _setup_hair_studio(bg_color=(0.72, 0.77, 0.85, 1.0), samples=16)
+        sw = sock.matrix_world.translation
+        for o in bpy.data.objects:
+            if o.type == "LIGHT":
+                o.data.energy *= 8.0
+        scene = bpy.context.scene
+        scene.render.resolution_x = 540
+        scene.render.resolution_y = 540
+        scene.render.image_settings.file_format = "PNG"
+        ftgt = Vector((0.0, sw.y, sw.z - (0.09 if slug == "hair_09_half_up_long" else 0.025)))
+        cam.location = (0.48 if slug == "hair_09_half_up_long" else 0.42, sw.y - (0.76 if slug == "hair_09_half_up_long" else 0.64), sw.z + 0.03)
+        cam.rotation_euler = (ftgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(PREV_RAW_DIR / f"{slug}_fitted.png")
+        bpy.ops.render.render(write_still=True)
+        print(f"  [fitted-only] {slug}_fitted.png")
+        return {
+            "code": style["code"], "slug": slug, "label": style["label"],
+            "target": target_gender, "tris": tris, "glb_kb": round(glb_kb, 1),
+            "materials": mats_used, "blend_path": str(blend_path), "glb_path": str(glb_path),
+        }
+    print(f"\n=== Building modular hair (v5 sculpted): {slug} ===")
     _reset_scene()
     mat_hair, mat_band = create_black_hair_materials()
 
-    bm = bmesh.new()
-    uv_l = bm.loops.layers.uv.new("UVMap")
-    style["fn"](bm, uv_l, radii)
+    obj, qa = style["fn"](radii, mat_hair, mat_band)
 
-    me = bpy.data.meshes.new(f"char_{slug}")
-    bm.to_mesh(me)
-    bm.free()
-    obj = bpy.data.objects.new(f"char_{slug}", me)
-    bpy.context.scene.collection.objects.link(obj)
-    obj.data.materials.append(mat_hair)
-    if any(p.material_index == 1 for p in me.polygons):
-        obj.data.materials.append(mat_band)
-    for p in me.polygons:
-        p.use_smooth = True
-
-    tris = sum(max(0, len(p.vertices) - 2) for p in me.polygons)
-    mats_used = [m.name for m in me.materials]
+    tris = qa["total_tris"]
+    mats_used = [m.name for m in obj.data.materials]
 
     blend_path = HAIRS_BLEND_DIR / f"{slug}.blend"
     glb_path = HAIRS_GLB_DIR / f"{slug}.glb"
@@ -161,15 +190,15 @@ def _build_one_hair(style: Dict, radii: Vector) -> Dict:
     print(f"  [export] {blend_path.name} | {glb_path.name} ({tris} tris, {glb_kb:.1f} KB, mats={mats_used})")
 
     # Render 4 turnaround angles on dark silhouette head (FAH-style!) + 1 bottom cavity ("hõm") view!
-    cam = _setup_hair_studio(bg_color=(0.32, 0.35, 0.39, 1.0), samples=22)
+    cam = _setup_hair_studio(bg_color=(0.32, 0.35, 0.39, 1.0), samples=14)
     scene = bpy.context.scene
-    scene.render.resolution_x = 560
-    scene.render.resolution_y = 560
+    scene.render.resolution_x = 500
+    scene.render.resolution_y = 500
     scene.render.image_settings.file_format = "PNG"
 
     dummy = _add_dark_silhouette_dummy(radii)
-    tgt = Vector((0.0, 0.015 if slug in ("hair_06_low_ponytail_short", "hair_07_high_twintails", "hair_08_low_twin_buns", "hair_09_half_up_long") else 0.0, -0.01 if slug == "hair_09_half_up_long" else 0.005))
-    dist = 0.72 if slug == "hair_09_half_up_long" else 0.60
+    tgt = Vector((0.0, 0.015 if slug in ("hair_06_low_ponytail_short", "hair_07_high_twintails", "hair_08_low_twin_buns", "hair_09_half_up_long") else 0.0, -0.06 if slug == "hair_09_half_up_long" else 0.01))
+    dist = 0.88 if slug == "hair_09_half_up_long" else 0.72
     turnaround = [
         ("front", (0.0, -dist, 0.02)),
         ("right", (-dist, 0.0, 0.02)),
@@ -213,14 +242,29 @@ def _build_one_hair(style: Dict, radii: Vector) -> Dict:
         if o.type == "LIGHT":
             o.data.energy *= 8.0
     scene = bpy.context.scene
-    scene.render.resolution_x = 600
-    scene.render.resolution_y = 600
+    scene.render.resolution_x = 540
+    scene.render.resolution_y = 540
     scene.render.image_settings.file_format = "PNG"
-    ftgt = Vector((0.0, sw.y, sw.z - 0.035))
-    cam.location = (0.38, sw.y - 0.56, sw.z + 0.03)
+    is_long = slug == "hair_09_half_up_long"
+    is_wide = slug == "hair_07_high_twintails"
+    is_mullet = slug == "hair_m05_mullet"
+    ftgt = Vector((0.0, sw.y, sw.z - (0.145 if is_long else (0.055 if is_mullet else 0.030))))
+    cam.location = (
+        0.56 if is_long else (0.50 if is_wide else (0.48 if is_mullet else 0.44)),
+        sw.y - (0.94 if is_long else (0.80 if is_wide else (0.72 if is_mullet else 0.66))),
+        sw.z + 0.04,
+    )
     cam.rotation_euler = (ftgt - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(PREV_RAW_DIR / f"{slug}_fitted.png")
     bpy.ops.render.render(write_still=True)
+
+    # Strict 90° side profile fitted shot for all male cuts (verifies fade, quiff, bangs drape, mullet tail!)
+    if target_gender == "male":
+        cam.location = (-0.74 if not is_mullet else -0.82, sw.y + 0.02, sw.z + (0.0 if not is_mullet else -0.02))
+        stgt = Vector((0.0, sw.y + 0.02, sw.z - (0.055 if is_mullet else 0.020)))
+        cam.rotation_euler = (stgt - cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(PREV_RAW_DIR / f"{slug}_fitted_side.png")
+        bpy.ops.render.render(write_still=True)
 
     return {
         "code": style["code"],
@@ -229,6 +273,9 @@ def _build_one_hair(style: Dict, radii: Vector) -> Dict:
         "target": target_gender,
         "tris": tris,
         "glb_kb": round(glb_kb, 1),
+        "components": qa["components"],
+        "open_edges": qa["open_edges"],
+        "crown_loft_cm": qa["crown_loft_cm"],
         "materials": mats_used,
         "blend_path": str(blend_path),
         "glb_path": str(glb_path),
@@ -241,6 +288,7 @@ def main() -> None:
     if "--styles" in argv:
         idx = argv.index("--styles")
         only_slugs = set(argv[idx + 1].split(","))
+    fitted_only = "--fitted-only" in argv
 
     radii, _ = load_canonical_cranium()
     print(f"[HAIR BUILDER] Canonical cranium radii={tuple(round(x, 4) for x in radii)}")
@@ -256,7 +304,7 @@ def main() -> None:
             pass
 
     for st in selected:
-        info = _build_one_hair(st, radii)
+        info = _build_one_hair(st, radii, fitted_only=fitted_only)
         existing[info["slug"]] = info
 
     ordered = [existing[s["slug"]] for s in HAIR_STYLES if s["slug"] in existing]

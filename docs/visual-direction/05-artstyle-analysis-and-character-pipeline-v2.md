@@ -73,21 +73,26 @@ Vì vậy, Art Bible v2.0 khóa chuẩn mới theo đúng 2 mẫu nhân vật đ
 | `mat_accent` | `0.62` | `0.0` | `0.24` | `0.0` | `0.0` | Cổ áo, sọc chéo, dây buộc tóc (`512 px`) |
 | `mat_shoes` / `shoe_*` | `0.45–0.60` | `0.0` | `0.50` | `0.0` | `0.0` | Giày thể thao trắng / xanh / xám |
 
-### 2.4. Danh mục 9 Kiểu tóc Đen Modular Có hõm (`H1`–`H9`)
+### 2.4. Danh mục 11 Kiểu tóc Đen Modular Hiện hành (`F4`, `M1`–`M6`, `H6`–`H9`)
 
-Tất cả đều đặt gốc tại tâm sọ `(0, 0, 0)`, có lòng hõm đôi `+2.6 mm` khớp khít `hair_socket`:
+Tất cả đặt gốc tại tâm sọ `(0, 0, 0)`, khớp khít `hair_socket` (không ghi đè file gốc). *(Đã tinh gọn bộ thư viện về 11 mẫu đạt chuẩn mượt `F4`.)*
 
-| Mã | Slug | Tris | Dung lượng `.glb` | Phụ kiện |
-|---|---|---:|---:|---|
-| `H1` | `hair_01_spiky_quiff` | `5,216` | `125.2 KB` | — |
-| `H2` | `hair_02_slicked_back` | `5,852` | `139.1 KB` | — |
-| `H3` | `hair_03_side_swept` | `6,266` | `148.6 KB` | — |
-| `H4` | `hair_04_messy_layered` | `6,320` | `149.9 KB` | — |
-| `H5` | `hair_05_curtain_part` | `5,726` | `136.3 KB` | — |
-| `H6` | `hair_06_low_ponytail_short` | `6,080` | `146.4 KB` | Dây buộc (`mat_accent`) |
-| `H7` | `hair_07_high_twintails` | `7,064` | `169.3 KB` | Dây buộc (`mat_accent`) |
-| `H8` | `hair_08_low_twin_buns` | `5,984` | `145.4 KB` | Dây buộc (`mat_accent`) |
-| `H9` | `hair_09_half_up_long` | `6,912` | `168.9 KB` | Dây buộc (`mat_accent`) |
+- **Nữ (5 kiểu):** **`F4`** (`hair_free_04_long_wavy_girl` — chuẩn vàng mượt mà) + **`H6`–`H9`** (`hair_06_low_ponytail_short`, `hair_07_high_twintails`, `hair_08_low_twin_buns`, `hair_09_half_up_long` kèm dây buộc `mat_accent`).
+- **Nam (6 kiểu đặc trưng barber — v6):** **`M1`** Ivy League (`hair_m01_ivy_league`) · **`M2`** Side Part 7/3 (`hair_m02_side_part`) · **`M3`** Undercut (`hair_m03_undercut`) · **`M4`** Layer Hàn Quốc (`hair_m04_korean_layer`) · **`M5`** Mullet (`hair_m05_mullet`) · **`M6`** Short Quiff (`hair_m06_short_quiff`).
+
+### 2.5. Chuẩn Tóc Điêu Khắc Nguyên Khối & Gợn Lọn Theo Hướng Chải (`F4` Benchmark — v2.2 / v6)
+
+Sau khi người dùng đánh giá `F4` đạt chuẩn thẩm mỹ mượt mà, dự án nâng cấp quy trình lên **v6 (Style-Driven Strand-Flow + Gravity Drape)**:
+
+- **Số liệu đo thật từ `F4` (Chuẩn vàng):** `components = 1`, `open_edges = 0`, `10,124` tris, `avg_edge = 14.97 mm`; độ phồng đỉnh `+3.06 cm`, rộng ôm thái dương/má `4.7–6.9 cm`, độ dày `2.0–3.3 cm`, mở thoáng hốc mặt trước, vật liệu đen mịn `Roughness 0.54`, `Specular 0.25`, `Coat 0.0`.
+- **Quy trình 5 bước bắt buộc:**
+  1. **Big-to-Small Clay Masses:** Dựng đại khối bằng dome kín nước, dải lọn tròn dày (`tip_roundness`, không mũi kim 1 đỉnh), tấm drape liền mạch và ovoid mềm.
+  2. **Voxel Remesh Fusion (`3.2–4.2 mm`):** Hòa tan toàn bộ khối chồng lắp thành **1 khối clay liền mạch** (dùng `3.2 mm` cho fade gọn tóc nam).
+  3. **Multi-Pass Smooth:** Làm mịn đa lượt (`SMOOTH` + `CORRECTIVE_SMOOTH`) để đường cong rủ xuống êm như lụa.
+  4. **Style-Driven Directional Strand-Flow Carving & Parting Valley:** Thay rãnh múi bí ngô đối xứng (`sin(k*phi)`) bằng **điêu khắc gợn lọn nhẹ (`1.2–2.2 mm`) bám đúng hướng chải/độ rủ từng kiểu tóc** trên cùng 1 khối `components = 1` + rãnh ngôi tóc mềm (`~3–4 mm`).
+  5. **Precision Hollow Cavity Boolean + Decimate (`7,000–10,500` tris):** Khoét hốc sọ (`+2.6 mm`), hốc mặt/hàm/cổ và túi tai; đảm bảo fade hai bên gọn (`5–11 mm`), lộ tai rõ cho tóc nam, có độ rủ trọng lực tự nhiên ở mái/đuôi Mullet.
+- **Tự kiểm định Gương mặt Pixar (bước cải tiến tiếp theo):** Áp dụng rubric `scenario-blender-sculpting` + `scenario-blender-texturing-shading`: mí trên che nhẹ ~12–15% đỉnh tròng đen (tránh ánh mắt trợn), tinh gọn mũi/tầng mặt dưới/tai, thêm sắc hồng ấm giải phẫu ở má–mũi–tai–môi.
+- **Hệ sinh thái Skill hiện hành (`45` skill):** **`3` skill dự án `ussh-*` (ưu tiên cao nhất)** + **`42` skill kỹ thuật cộng đồng** (gồm bộ `EL4CTEO/blender-skills` Blender 5.3 headless QA/export & 7 skill `scenario-labs/skills` Blender Expert cho phê bình thẩm mỹ sculpting/hair/shading/lookdev).
 
 ---
 

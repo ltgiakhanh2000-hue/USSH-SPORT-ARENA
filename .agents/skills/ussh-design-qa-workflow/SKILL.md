@@ -37,11 +37,27 @@ Single orchestrator connecting reference photos, Blender authoring, modular GLB 
    - After any `bmesh` hole fill on a curved dome/skull, verify outward normals via dot-product against the volume center (`f.normal.dot(f.calc_center_median() - center) < 0: f.normal_flip()`).
 7. **Scope Guards for Retained Community Skills:**
    - `threejs-blender-glb-pipeline`: Use ONLY glTF export pitfalls (vertex-color alpha, UV flip, axes, custom normals), Draco/WebP compression, and `Box3` grounding. Ignore single-HTML instructions and procedural human sculpting.
-   - `rigging` / `animation`: Use technical weighting, IK/FK, NLA, and cycle principles only. **Override** `ARM_` / `AN_` naming with `CONTRACT.md` (`arm_student`, lowercase clips `idle`, `walk`, `run`, etc.).
+   - `blender-character-rigging` / `blender-animation`: Use technical weighting, IK/FK, NLA, and cycle principles only. **Override** `ARM_` / `AN_` naming with `CONTRACT.md` (`arm_student`, lowercase clips `idle`, `walk`, `run`, etc.).
    - `vegetation-artist`: Use LOD and wind vertex-color techniques only. Follow `ussh-realphoto-stylized-environment` for rounded Vietnamese campus canopy styling.
 8. **Git & Workspace Hygiene:**
    - Never run `git add`, `git commit`, `git push`, or `git tag` without explicit user permission in the current turn (`.agents/rules/git-commit-policy.md`).
    - Never stage `__pycache__/`, `*.pyc`, `*.blend1`, temporary `previews/`, or large raw third-party asset packs; always verify `git diff --cached --name-only`.
+
+---
+
+## Universal Fast-Iteration Architecture (Applies to ALL 3D Assets)
+
+Never re-run a full multi-stage build, re-render untouched assets, or regenerate contact sheets on every small tweak. Every asset pipeline (hair, characters, architecture, props, trees) MUST follow this **2-Speed Workflow**:
+
+| Speed Tier | When to use | Command Pattern / Method | Target Turnaround | What runs |
+|---|---|---|---|---|
+| **Tier 1 — Draft / Tweak (`--fast` or Live MCP)** | Adjusting scale, offset, color, roughness, bevel, placement, silhouette | `--only <slug> --fast` (or live **Blender Lab MCP** viewport check) | **5 – 10 sec** | Single target asset ONLY · config JSON tweak (no Python rewrite) · `480px / 10 spp` · **1–2 affected angles** · skips contact sheet, compression & web sync |
+| **Tier 2 — Final Delivery (`--final`)** | ONLY once the user/agent approves the look | `--only <slug> --final` + contact sheet composer | **25 – 45 sec** | Full required views (`Front / 3-4 / Side / Back / Top / Cavity`) · round-trip `.glb` check · Draco/WebP optimization · sync to `scenes/` & `apps/web/public/assets/models/` |
+
+**Three Golden Rules for Fast Iteration:**
+1. **Declarative JSON Params First:** Put per-asset tweaks (`scale_mul`, `offset_xyz`, `tint_hex`, `roughness`, `max_tris`, placement bounds) in JSON configs (e.g., `hair_presets.json`, `cranium_fit.json`) so tuning never requires modifying core engine code.
+2. **Reuse Approved Checkpoints:** Only rebuild derived stages affected by the change (e.g., when adjusting hair tint, never rebuild `*_hairless.blend`; when adjusting a court hoop, never rebuild the arena roof).
+3. **Batch Only at Milestones:** Reserve full-batch rebuilds & contact-sheet generation for milestone sign-off.
 
 ---
 

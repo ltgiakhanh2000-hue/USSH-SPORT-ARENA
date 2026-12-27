@@ -26,6 +26,7 @@ Chi tiết bắt buộc (always-on) xem tại [.agents/rules/art-direction-and-w
 - Đặc tả thiết kế (nguồn duy nhất): `docs/USSH_Virtual_Sports_Arena_Design_Spec.md`
 - **Phân tích Art Style v2.0, Quy tắc nhân vật, Kiểm định 21 skill & Luồng Agent:** `docs/visual-direction/05-artstyle-analysis-and-character-pipeline-v2.md`
 - Bản thiết kế chuyển đổi Three.js & Skills (Giai đoạn 0): `docs/visual-direction/04-threejs-migration-and-skills-blueprint.md`
+- **Sổ tay Blender cơ bản (CHỈ DÀNH CHO DEV — Agent tuyệt đối không sửa/xóa):** `docs/dev-guides/blender-basics-for-dev.md`
 - Tổng quan kiến trúc: `docs/architecture/framework-overview.md`
 - Kiểm kê môi trường: `docs/setup/environment-inventory.md`
 - Audit prototype cũ: `docs/prototype-audit.md`

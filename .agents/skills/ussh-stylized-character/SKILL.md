@@ -21,6 +21,11 @@ Single authoritative skill for all student avatars, modular hairstyles, uniforms
   - Natural oval cranium, soft cheekbones, clean slim jaw and chin.
   - Bright, expressive dark-brown eyes with crisp white **catchlight**, delicate nose and soft smiling lips.
   - Slender athletic college build: male mildly structured (never bulky/bodybuilder), female slim and sporty (**wearing matching long PE pants — NEVER shorts**).
+- **Face, Eyes & Skin Pixar Appeal Checklist (from `scenario-blender-sculpting` + `scenario-blender-texturing-shading`):**
+  - Upper eyelid naturally drapes over the top ~12–15% of the iris (no startled wide-eyed stare).
+  - Balanced lower-face ratio & soft jaw/cheekbone planes (no flat cheeks, protruding chin, or heavy bulbous nose).
+  - Ears tucked naturally against head side silhouette (no excessive outward flare).
+  - Warm rosy anatomical skin variation (subtle warmth on cheeks, nose tip, ears, lips) rather than uniform chalky/gray clay; clean crisp catchlights.
 - **Strictly Forbidden:**
   - Over-rounded Pixar *Luca* "Lego-block" proportions (`4.2–4.6` heads).
   - SD chibi (`1:2–1:3`) or coarse mitten hands.
@@ -28,22 +33,18 @@ Single authoritative skill for all student avatars, modular hairstyles, uniforms
   - PS1/PS2 flat faceted low-poly, anime black ink outlines, or hard 2–3 band cel-shading.
   - **Sculpting full human faces or bodies procedurally from raw Blender primitives in Python.**
 
-## 2. Locked Proportion Table (Measured Ground Truth from `_hairless.blend`)
+## 2. Locked Proportion Table (Measured Ground Truth from `_hairless.blend`, `POSE` mode)
 
-| Measurement | Male (`char_student_male_hairless`) | Female (`char_student_female_hairless`) | Target Range / Rule |
+| Measurement | Male (`char_student_male_hairless` — compact v2.3) | Female (`char_student_female_hairless`) | Target Range / Rule |
 |---|---|---|---|
-| Total height (grounded `Z = 0`) | **`1.685 m`** | **`1.633 m`** | Male `1.66–1.72 m` · Female `1.60–1.66 m` |
-| Head height (chin → crown) | **`0.289 m`** | **`0.272 m`** | **`5.5 – 6.2` heads** |
-| Actual head-to-body ratio | **`5.84` heads** | **`5.99` heads** | Natural youthful stylized ratio |
-| Head width × depth | `0.245 × 0.265 m` | `0.261 × 0.263 m` | Soft natural oval (no blockiness) |
-| Cranium ellipsoid center `(x, y, z)` | `(0.0, -0.020, 1.576)` | `(0.0, -0.025, 1.522)` | Synced to `cranium_fit.json` |
-| Cranium ellipsoid radii `(rx, ry, rz)` | `(0.106, 0.116, 0.108) m` | `(0.104, 0.120, 0.110) m` | Lump-free, `0` open scalp edges |
-| Pelvis bone `Z` | `0.782 m` | `0.832 m` | Smooth hip-to-leg transition (no protruding bulge) |
-| Neck bone `Z` | `1.289 m` | `1.290 m` | Clean seamless blend into torso |
-| `head` bone span `Z` | `1.407 – 1.700 m` | `1.369 – 1.640 m` | Parent bone for `hair_socket` |
-| `hair_socket` scale | `(1.0, 1.0, 1.0)` | `(0.9811, 1.0345, 1.0185)` | Canonical fit scale for all modular hairs |
+| Total height (grounded `Z = 0`) | **`1.679 m`** | **`1.633 m`** | Male `1.66–1.72 m` · Female `1.60–1.66 m` |
+| Head height (chin → crown) | **`0.264 m`** | **`0.267 m`** | Balanced youthful stylized ratio |
+| Eye center → chin | **`0.132 m`** *(shortened from `0.147 m`)* | **`0.125 m`** | Harmonious side-by-side appeal |
+| Cranium ellipsoid center `(x, y, z)` | `(0.0, -0.020, 1.57325)` | `(0.0, -0.025, 1.522)` | Synced to `cranium_fit.json` |
+| Cranium ellipsoid radii `(rx, ry, rz)` | `(0.106, 0.116, 0.10525) m` | `(0.104, 0.120, 0.110) m` | Lump-free, `0` open scalp edges |
+| `hair_socket` scale | `(1.0, 1.0, 1.0)` | `(0.9811, 1.0345, 1.0451)` | Canonical fit scale for all modular hairs |
 
-> **Grounding & Orientation:** Feet rest flat at `Z = 0` in Blender (`Y = 0` in Three.js), facing **`-Y`** in Blender (**`+Z`** in Three.js).
+> **Grounding & Orientation:** Feet rest flat at `Z = 0` in Blender (`Y = 0` in Three.js), facing **`-Y`** in Blender (**`+Z`** in Three.js). **Always open hairless bases in `POSE` mode (`pose_relaxed`), never `REST`.**
 
 ## 3. Base-Mesh-First & Non-Destructive Rule
 
@@ -71,25 +72,24 @@ Reference `HinhanhgameUSSH/dongphuc-*.jpg` directly:
   - Use **`HinhanhgameUSSH/logo_vnu.png`** (transparent PNG) on blue/navy shirts.
   - **NEVER** hand-draw placeholder or synthetic text logos.
 
-## 5. Modular Hollow Hair Architecture (`hair_socket` + `cranium_fit.json`)
+## 5. Modular Hair Architecture — VRoid Studio / Curated Asset Auto-Fit Pipeline (v3.0)
 
-All hairstyles are decoupled from the base body so players can customize hair freely:
+Stop trying to sculpt complex organic anime hair blindly from raw Python coordinates. Preferred source workflows:
 
-- **Storage & Naming:**
-  - Source: `assets-src/blender/scenes/hairs/hair_XX_<slug>.blend`
-  - Export: `apps/web/public/assets/models/hairs/hair_XX_<slug>.glb`
-  - Mesh name: `char_hair_XX_<slug>`
-- **Canonical Origin & Fit:** Origin placed at cranium center `(0, 0, 0)`, facing `-Y` in Blender (`+Z` in Three.js). Fit driven by `assets-src/blender/character_pipeline/cranium_fit.json` (`Male = 1.0×`).
-- **Hollow Hat Cavity (`"hõm như nón đội lên đầu"`):**
-  - Double-walled sculpted grooved shell with **`+2.6 mm` interior clearance** above the canonical cranium ellipsoid.
-  - Smooth outer sculpted clumps/locks + continuous fluted tails/buns/draped curtains (avoid thin kinked tubes or floating "spider-leg" strands).
-  - Zero skull poke-through on both Male and Female hairless bases.
-- **Default Hair Appearance:**
-  - Velvety-satin black (`#161418`, `Roughness 0.58`, `Specular IOR Level 0.24`, `Coat Weight 0.0`, `Metallic 0.0`).
-  - Avoid glossy chrome/silver sheen on black hair.
-- **Runtime Attachment (Three.js / R3F):**
-  - Attach the loaded hair scene/mesh directly as a child of the **`hair_socket`** node inside the base avatar (already bone-parented to `head` with per-gender fit scale baked in).
-  - Optional hairbands/ties use the `mat_accent` slot.
+1. **Primary Workflow — VRoid Studio (`.vrm` → Blender Auto-Fit PBR):**
+   - Pick/blend **default Pixiv VRoid Studio presets** (cleared for commercial game avatars; never resell raw extracted packs), export `.vrm` into **`assets-src/blender/vroid_raw/`**.
+   - Declare tweaks (`scale_mul`, `offset_xyz`, `tint_hex`, `roughness`, `max_tris`) in **`assets-src/blender/vroid_hair_pipeline/hair_presets.json`**.
+   - Fast tweak loop (`~6–8 s`, `front` + `q34`): `blender -b --python fit_vroid_hair.py -- --only <slug> --fast`
+   - Final delivery gate (5 views + cavity + round-trip GLB + sync): `blender -b --python fit_vroid_hair.py -- --only <slug> --final`
+   - The script automatically strips VRoid body/rig, aligns hair onto USSH `hair_socket` in `POSE` mode, applies gentle BVH clearance push-out, adds a thin hollow `scalp_cap`, converts `MToon` → calibrated `Principled BSDF` (`mat_hair`, keeping painted strand textures multiplied by `tint_hex` `#2A2533`, `Roughness 0.48`, `Specular 0.25`, `Coat 0.0`, `CLIP` alpha), decimates only if `> 15,000` tris, and exports `.blend` + `.glb`.
+2. **Secondary Workflow — Curated CC0 / CC-BY Stylized Meshes (e.g., Golden Benchmark `F4`):**
+   - Reference benchmark `F4` (`hair_free_04_long_wavy_girl`, `10,124` tris, hollow cavity, smooth satin highlight).
+3. **Explicitly Forbidden:**
+   - AAA realistic wispy alpha-card fuzz, voxel-melted play-doh bangs, sawtooth/broom bristle spikes, or tomboy/pixie cuts on the default female showcase roster.
+4. **Storage, Origin & Runtime Attachment:**
+   - Source: `assets-src/blender/scenes/hairs/<slug>.blend`
+   - Export: `apps/web/public/assets/models/hairs/<slug>.glb`
+   - Origin at cranium center `(0, 0, 0)`, facing `-Y` in Blender (`+Z` in Three.js), parented directly to `hair_socket` (`POSE` mode). Optional hairbands/ties use `mat_accent`.
 
 ## 6. Rigging, Shape Keys & Calibrated PBR Materials
 
@@ -117,9 +117,9 @@ All hairstyles are decoupled from the base body so players can customize hair fr
 
 - **Budgets (100-player web lobby):**
   - Hairless student base: `15,000 – 20,000` tris (`~1.0–1.2 MB` uncompressed GLB before Draco; current `18,792` Male / `17,472` Female).
-  - Modular hair asset: `4,000 – 7,500` tris (`~120–175 KB` uncompressed GLB).
-  - Combined avatar: `<= 26,000` tris (`<= 1.5 MB` raw / `<= 0.5 MB` Draco-compressed).
+  - Modular sculpted hair asset: **`7,000 – 10,500` tris** (`components = 1` hair mass, `open_edges = 0`, matching `F4`'s `10,124` tris).
+  - Combined avatar: `<= 30,000` tris (`<= 2.0 MB` raw / `<= 0.65 MB` Draco-compressed).
 - **Mandatory Self-QA Before Showing User:**
-  1. **Hairless bases:** Render & inspect via `read_file` across **5 angles** — `Front (-Y)`, `3/4`, `Side`, `Back (+Y)`, `Top-Down (+Z)`. Confirm `0` open edges, billiard-smooth cranium, intact face expressions, and `Z = 0` grounding.
-  2. **Modular hairs:** Render & inspect **Front / Right / Back / Left / Hollow Cavity (`hõm`) / Fitted on Male & Female (`hair_socket`)**. Verify no metallic silver sheen, no floating strands, no skull poke-through, and clean silhouette against reference.
-  3. **User Delivery:** Present **annotated contact sheets** with clear ID codes (`H1`–`H9`, view labels, tris/KB stats) so the user can pinpoint any tweak quickly.
+  1. **Hairless bases:** Render & inspect via `read_file` across **5 angles** — `Front (-Y)`, `3/4`, `Side`, `Back (+Y)`, `Top-Down (+Z)`. Confirm `0` open edges, billiard-smooth cranium, Pixar eye/cheek/skin appeal, and `Z = 0` grounding.
+  2. **Modular hairs:** Render & inspect **Front / Right / Back / Left / Hollow Cavity (`hõm`) / Fitted on Male & Female (`hair_socket`)**. Verify `components = 1` (`hair_mass`), `open_edges = 0`, smooth satin highlight ribbon matching `F4`, zero spiky tube tips, no skull/ear poke-through, and clean silhouette.
+  3. **User Delivery:** Present **annotated contact sheets** with clear ID codes (`F4`, `M1`–`M6`, `H6`–`H9`, view labels, tris/KB stats) so the user can pinpoint any tweak quickly.

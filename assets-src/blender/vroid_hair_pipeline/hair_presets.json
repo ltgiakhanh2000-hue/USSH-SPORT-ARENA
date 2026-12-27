@@ -1,0 +1,69 @@
+{
+  "_comment": "Declarative config for VRoid Studio (.vrm) -> USSH hair_socket (.blend/.glb). Tweak scale_mul/offset_xyz/tint_hex/roughness here without touching Python.",
+  "presets": [
+    {
+      "slug": "hair_vroid_m01",
+      "code": "VM1",
+      "label": "Nam - VRoid Style 01",
+      "gender": "male",
+      "vrm": "vroid_m01.vrm",
+      "scale_mul": [1.0, 1.0, 1.0],
+      "offset_xyz": [0.0, 0.0, 0.0],
+      "tint_hex": "#2A2533",
+      "roughness": 0.48,
+      "specular": 0.25,
+      "push_margin_mm": 1.8,
+      "add_scalp_cap": true,
+      "alpha_mode": "CLIP",
+      "max_tris": 15000
+    },
+    {
+      "slug": "hair_vroid_m02",
+      "code": "VM2",
+      "label": "Nam - VRoid Style 02",
+      "gender": "male",
+      "vrm": "vroid_m02.vrm",
+      "scale_mul": [1.0, 1.0, 1.0],
+      "offset_xyz": [0.0, 0.0, 0.0],
+      "tint_hex": "#2A2533",
+      "roughness": 0.48,
+      "specular": 0.25,
+      "push_margin_mm": 1.8,
+      "add_scalp_cap": true,
+      "alpha_mode": "CLIP",
+      "max_tris": 15000
+    },
+    {
+      "slug": "hair_vroid_f01",
+      "code": "VF1",
+      "label": "Nữ - VRoid Style 01",
+      "gender": "female",
+      "vrm": "vroid_f01.vrm",
+      "scale_mul": [1.0, 1.0, 1.0],
+      "offset_xyz": [0.0, 0.0, 0.0],
+      "tint_hex": "#2A2533",
+      "roughness": 0.48,
+      "specular": 0.25,
+      "push_margin_mm": 2.0,
+      "add_scalp_cap": true,
+      "alpha_mode": "CLIP",
+      "max_tris": 15000
+    },
+    {
+      "slug": "hair_vroid_f02",
+      "code": "VF2",
+      "label": "Nữ - VRoid Style 02",
+      "gender": "female",
+      "vrm": "vroid_f02.vrm",
+      "scale_mul": [1.0, 1.0, 1.0],
+      "offset_xyz": [0.0, 0.0, 0.0],
+      "tint_hex": "#2A2533",
+      "roughness": 0.48,
+      "specular": 0.25,
+      "push_margin_mm": 2.0,
+      "add_scalp_cap": true,
+      "alpha_mode": "CLIP",
+      "max_tris": 15000
+    }
+  ]
+}

@@ -49,6 +49,28 @@ CONFIGS = [
         "ear_root_x": 0.095,
         "eye_front_y": -0.105,
         "ellipsoid_init": (0.0, -0.020, 1.576, 0.106, 0.116, 0.108),
+        "face_refine": {
+            "chin_center": (0.0, -0.132, 1.408),
+            "chin_pull_y": 0.0055,
+            "chin_lift_z": 0.0070,
+            "chin_sigma": (0.052, 0.055, 0.044),
+            "mouth_z": 1.461,
+            "eye_z": 1.545,
+            "cheek_hollow_pos": (0.056, -0.098, 1.466),
+            "cheek_out_x": 0.0080,
+            "cheek_fwd_y": -0.0065,
+            "cheek_sigma": (0.036, 0.046, 0.042),
+            "mouth_corner": (0.034, -0.136, 1.461),
+            "smile_lift_z": 0.0075,
+            "smile_back_y": 0.0038,
+            "smile_out_x": 0.0032,
+            "smile_sigma": (0.018, 0.022, 0.014),
+            "smile_apple": (0.048, -0.122, 1.495),
+            "apple_lift_z": 0.0028,
+            "apple_fwd_y": -0.0022,
+            "apple_sigma": (0.026, 0.026, 0.022),
+            "smile_default_val": 0.85,
+        },
     },
     {
         "gender": "female",
@@ -63,6 +85,28 @@ CONFIGS = [
         "ear_root_x": 0.098,
         "eye_front_y": -0.110,
         "ellipsoid_init": (0.0, -0.025, 1.522, 0.104, 0.120, 0.110),
+        "face_refine": {
+            "chin_center": (0.0, -0.134, 1.372),
+            "chin_pull_y": 0.0045,
+            "chin_lift_z": 0.0055,
+            "chin_sigma": (0.048, 0.050, 0.038),
+            "mouth_z": 1.406,
+            "eye_z": 1.488,
+            "cheek_hollow_pos": (0.054, -0.102, 1.414),
+            "cheek_out_x": 0.0090,
+            "cheek_fwd_y": -0.0070,
+            "cheek_sigma": (0.036, 0.046, 0.040),
+            "mouth_corner": (0.032, -0.140, 1.406),
+            "smile_lift_z": 0.0078,
+            "smile_back_y": 0.0038,
+            "smile_out_x": 0.0032,
+            "smile_sigma": (0.018, 0.022, 0.014),
+            "smile_apple": (0.046, -0.125, 1.440),
+            "apple_lift_z": 0.0030,
+            "apple_fwd_y": -0.0025,
+            "apple_sigma": (0.026, 0.026, 0.022),
+            "smile_default_val": 0.88,
+        },
     },
 ]
 
@@ -470,6 +514,229 @@ def _export_hairless_glb(arm: bpy.types.Object, out_glb: Path) -> None:
     )
 
 
+def _gauss3(p: Vector, c: Tuple[float, float, float], sig: Tuple[float, float, float]) -> float:
+    dx = (p.x - c[0]) / sig[0]
+    dy = (p.y - c[1]) / sig[1]
+    dz = (p.z - c[2]) / sig[2]
+    return math.exp(-(dx * dx + dy * dy + dz * dz))
+
+
+def _smoothstep(edge0: float, edge1: float, x: float) -> float:
+    if edge0 == edge1:
+        return 0.0
+    t = max(0.0, min(1.0, (x - edge0) / (edge1 - edge0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _refine_youthful_face(body: bpy.types.Object, cfg: Dict) -> None:
+    """
+    Non-destructively refines the derived _hairless character face:
+      1. Balances & retracts protruding chin (smoothly zeroed before lips).
+      2. Plumps hollow gaunt cheeks symmetrically (strictly below eye sockets).
+      3. Applies 5 gentle Laplacian smooth passes on lower cheeks & chin only.
+      4. Enhances warm friendly closed-lip smile on 'smile' shape key & sets default value.
+    Applied across ALL shape keys so blink / smile / young_face stay intact.
+    """
+    fr = cfg["face_refine"]
+    me = body.data
+    assert me.shape_keys is not None, "Expected shape keys on student body mesh"
+    kbs = me.shape_keys.key_blocks
+    basis = kbs["Basis"]
+    yf = kbs.get("young_face")
+    yf_val = yf.value if yf else 0.0
+
+    # Evaluate effective resting face positions (Basis + active young_face) for exact landmark weights
+    n_verts = len(basis.data)
+    ref_pos: List[Vector] = []
+    for i in range(n_verts):
+        p = basis.data[i].co.copy()
+        if yf is not None and yf_val > 0.0:
+            p = p + (yf.data[i].co - basis.data[i].co) * yf_val
+        ref_pos.append(p)
+
+    # 1) Base chin & cheek deltas (applied identically to ALL shape keys)
+    base_deltas: List[Vector] = [Vector((0.0, 0.0, 0.0)) for _ in range(n_verts)]
+    smooth_w: List[float] = [0.0] * n_verts
+
+    cc = fr["chin_center"]
+    cs = fr["chin_sigma"]
+    mz = fr["mouth_z"]
+    ez = fr["eye_z"]
+    chp = fr["cheek_hollow_pos"]
+    chs = fr["cheek_sigma"]
+
+    for i, p in enumerate(ref_pos):
+        if p.z < cc[2] - 0.065 or p.z > ez + 0.010 or p.y > -0.02:
+            continue
+        # Chin retraction & vertical balance (strictly fade to 0 below mouth_z - 0.012!)
+        w_chin = _gauss3(p, cc, cs) * (1.0 - _smoothstep(mz - 0.030, mz - 0.010, p.z))
+        # Cheek hollow plump (left & right mirror, strictly fade to 0 below eye_z - 0.020!)
+        w_cl = _gauss3(p, (chp[0], chp[1], chp[2]), chs)
+        w_cr = _gauss3(p, (-chp[0], chp[1], chp[2]), chs)
+        eye_guard = 1.0 - _smoothstep(ez - 0.042, ez - 0.018, p.z)
+        # Protect midline nose & lips from cheek plump
+        mid_guard = _smoothstep(0.018, 0.036, abs(p.x)) if p.z > mz - 0.020 else 1.0
+        w_ck = max(w_cl, w_cr) * eye_guard * mid_guard
+
+        dx = 0.0
+        dy = 0.0
+        dz = 0.0
+        if w_chin > 1e-4:
+            dy += fr["chin_pull_y"] * w_chin
+            dz += fr["chin_lift_z"] * w_chin
+            # Gently narrow bottom chin tip (-3% X) for harmonious youthful oval
+            dx += -p.x * 0.03 * w_chin
+        if w_ck > 1e-4:
+            sgn = 1.0 if p.x >= 0.0 else -1.0
+            dx += sgn * fr["cheek_out_x"] * w_ck
+            dy += fr["cheek_fwd_y"] * w_ck
+
+        base_deltas[i] = Vector((dx, dy, dz))
+        # Soft mask for 5 gentle tangential smoothing passes on cheek + chin (zero on eyes/nose/lips)
+        lip_guard = 1.0 - math.exp(-(((p.z - mz) / 0.016) ** 2)) * (1.0 - _smoothstep(0.034, 0.052, abs(p.x)))
+        smooth_w[i] = max(w_chin * 0.70, w_ck * 0.90) * eye_guard * lip_guard
+
+    for kb in kbs:
+        for i in range(n_verts):
+            if base_deltas[i].length_squared > 0.0:
+                kb.data[i].co = kb.data[i].co + base_deltas[i]
+
+    # 2) Build adjacency list for 5 gentle smoothing passes strictly on cheek/chin mask
+    adj: List[List[int]] = [[] for _ in range(n_verts)]
+    for e in me.edges:
+        a, b = e.vertices[0], e.vertices[1]
+        adj[a].append(b)
+        adj[b].append(a)
+
+    active_smooth = [i for i, w in enumerate(smooth_w) if w > 0.04 and adj[i]]
+    for _ in range(5):
+        # Compute smooth delta on Basis and propagate uniformly to all shape keys (preserves morph deltas!)
+        s_deltas: Dict[int, Vector] = {}
+        for i in active_smooth:
+            avg = sum((basis.data[nb].co for nb in adj[i]), Vector((0.0, 0.0, 0.0))) / len(adj[i])
+            s_deltas[i] = (avg - basis.data[i].co) * (0.28 * smooth_w[i])
+        for kb in kbs:
+            for i, d in s_deltas.items():
+                kb.data[i].co = kb.data[i].co + d
+
+    # 3) Warm gentle closed-lip smile on 'smile' shape key (relative to Basis)
+    smile_kb = kbs.get("smile")
+    if smile_kb is not None:
+        mc = fr["mouth_corner"]
+        ms = fr["smile_sigma"]
+        ap = fr["smile_apple"]
+        aps = fr["apple_sigma"]
+        for i, p in enumerate(ref_pos):
+            if p.y > -0.05 or p.z < mz - 0.045 or p.z > ez - 0.015:
+                continue
+            w_ml = _gauss3(p, (mc[0], mc[1], mc[2]), ms)
+            w_mr = _gauss3(p, (-mc[0], mc[1], mc[2]), ms)
+            w_m = max(w_ml, w_mr)
+            w_al = _gauss3(p, (ap[0], ap[1], ap[2]), aps)
+            w_ar = _gauss3(p, (-ap[0], ap[1], ap[2]), aps)
+            w_a = max(w_al, w_ar)
+            # Soft subtle lift right at lower-lip center for sweet warm expression
+            w_mid = _gauss3(p, (0.0, mc[1] - 0.005, mz - 0.006), (0.018, 0.018, 0.010))
+            if w_m > 1e-4 or w_a > 1e-4 or w_mid > 1e-4:
+                sgn = 1.0 if p.x >= 0.0 else -1.0
+                smile_kb.data[i].co = smile_kb.data[i].co + Vector((
+                    sgn * fr["smile_out_x"] * w_m,
+                    fr["smile_back_y"] * w_m + fr["apple_fwd_y"] * w_a,
+                    fr["smile_lift_z"] * w_m + fr["apple_lift_z"] * w_a + 0.0015 * w_mid,
+                ))
+        smile_kb.value = fr["smile_default_val"]
+
+    me.update()
+    print(f"  [face] Refined chin/cheeks ({len(active_smooth)} smooth verts) & smile={fr['smile_default_val']}")
+
+
+def _refine_male_compact_face(body: bpy.types.Object, center: Vector, radii: Vector) -> Tuple[Vector, Vector]:
+    """
+    Compacts the derived MALE _hairless head/lower-face so it feels youthful and cute
+    beside the female avatar while preserving masculine brows, jaw width, and shoulders.
+
+    Strictly protects the eye-socket band [1.500, 1.590] so eyeballs & blink stay clip-free.
+    Applied identically across ALL shape keys (Basis, blink, smile, young_face).
+    """
+    me = body.data
+    assert me.shape_keys is not None, "Expected shape keys on male body mesh"
+    kbs = me.shape_keys.key_blocks
+    basis = kbs["Basis"]
+    yf = kbs.get("young_face")
+    yf_val = yf.value if yf else 0.0
+
+    # Restrict strictly to head/neck skin material slot so polo shirt/collar stays untouched
+    skin_mat_idx = next((i for i, m in enumerate(me.materials) if m and m.name == "mat_skin"), -1)
+    head_verts = set()
+    for poly in me.polygons:
+        if skin_mat_idx < 0 or poly.material_index == skin_mat_idx:
+            for vi in poly.vertices:
+                head_verts.add(vi)
+
+    n_verts = len(basis.data)
+    deltas: List[Vector] = [Vector((0.0, 0.0, 0.0)) for _ in range(n_verts)]
+    max_crown_z = -1e9
+    moved = 0
+
+    for i in head_verts:
+        p = basis.data[i].co.copy()
+        if yf is not None and yf_val > 0.0:
+            p = p + (yf.data[i].co - basis.data[i].co) * yf_val
+        if p.z < 1.310:
+            continue
+
+        dx = 0.0
+        dy = 0.0
+        dz = 0.0
+
+        # 1) Lower-face vertical shortening (chin + jaw + lower cheeks lifted smoothly up)
+        if p.z < 1.500:
+            # 0 at z=1.500 -> 1.0 at z=1.410 (chin tip)
+            up_w = _smoothstep(1.500, 1.408, p.z)
+            # Fade gently back to 0 down inside the neck/collar opening [1.398 -> 1.315]
+            neck_keep = _smoothstep(1.315, 1.398, p.z)
+            dz += 0.0155 * up_w * neck_keep
+
+            # Subtle lower-face compactness (gentle, keeps masculine jaw clearly distinct from female V-chin)
+            if p.y < -0.015:
+                jaw_w = _smoothstep(1.495, 1.415, p.z) * _smoothstep(1.385, 1.415, p.z) * _smoothstep(-0.010, -0.055, p.y)
+                # Slightly tuck chin forward projection & narrow outer jaw corners very mildly
+                dx += -p.x * 0.025 * jaw_w
+                dy += 0.0032 * jaw_w
+
+        # 2) Subtle crown compaction so head height matches female rhythm cleanly
+        elif p.z > 1.592:
+            cw = _smoothstep(1.592, 1.682, p.z)
+            dz -= 0.0055 * cw
+            # Tiny gentle forehead/temple roundness (-1.5% Y/X at very top)
+            dx += -p.x * 0.012 * cw
+            dy += -(p.y - center.y) * 0.012 * cw
+
+        # 3) Protect eye band [1.500, 1.592] completely (dz=dx=dy=0)
+        if abs(dx) > 1e-6 or abs(dy) > 1e-6 or abs(dz) > 1e-6:
+            deltas[i] = Vector((dx, dy, dz))
+            moved += 1
+
+        new_z = p.z + dz
+        if new_z > max_crown_z and abs(p.x) < 0.08:
+            max_crown_z = new_z
+
+    for kb in kbs:
+        for i in head_verts:
+            if deltas[i].length_squared > 0.0:
+                kb.data[i].co = kb.data[i].co + deltas[i]
+    me.update()
+
+    # Re-sync cranium center & radii to match compacted crown (-5.5 mm top)
+    old_top = center.z + radii.z
+    new_top = max_crown_z if max_crown_z > 1.60 else (old_top - 0.0055)
+    shift_z = (new_top - old_top) * 0.5
+    new_center = Vector((center.x, center.y, center.z + shift_z))
+    new_radii = Vector((radii.x, radii.y, radii.z + shift_z))
+    print(f"  [male-compact] moved={moved} verts, crown {old_top:.4f} -> {new_top:.4f}, new_center_z={new_center.z:.4f}, new_rz={new_radii.z:.4f}")
+    return new_center, new_radii
+
+
 def _process_one(cfg: Dict, ref_radii: Vector | None) -> Dict:
     gender = cfg["gender"]
     print(f"\n=== Building hairless base: {gender.upper()} ===")
@@ -491,6 +758,9 @@ def _process_one(cfg: Dict, ref_radii: Vector | None) -> Dict:
     arm = bpy.data.objects["arm_student"]
     body = bpy.data.objects[cfg["body_name"]]
     center, radii, rem_b = _reconstruct_smooth_skull(body, cfg)
+    _refine_youthful_face(body, cfg)
+    if gender == "male":
+        center, radii = _refine_male_compact_face(body, center, radii)
 
     # Canonical hair_socket scale: Male = (1,1,1), Female = radii_female / radii_male
     if ref_radii is None:
