@@ -235,7 +235,7 @@ function faceRefinementHtml() {
         <span class="badge" style="background:#1E355E">DUO + HAIR v3.3</span>
         <h2>Gắn Thử Tóc M1 &amp; F1</h2>
         <ul>
-          <li><b>Nam:</b> hair_m01_swept_side_layer</li>
+          <li><b>Nam:</b> hair_m01_crop_textured</li>
           <li><b>Nữ:</b> hair_f01_side_tucked_silky (kẹp navy)</li>
           <li>Kiểm chứng tương thích <b>hair_socket</b> sau khi sửa mặt</li>
         </ul>

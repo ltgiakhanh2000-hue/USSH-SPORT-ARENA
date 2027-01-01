@@ -1,0 +1,198 @@
+[
+  {
+    "code": "P1",
+    "slug": "hair_p01_dinsai_quiff",
+    "group": "promoted",
+    "gender": "male",
+    "label": "Dinsai Sculpted Quiff",
+    "ref": null,
+    "tris": 7984,
+    "verts": 4030,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 10,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 979.4,
+    "rt_meshes": 1,
+    "rt_tris": 7984,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "P2",
+    "slug": "hair_p02_pixar_hero_part",
+    "group": "promoted",
+    "gender": "male",
+    "label": "Pixar Hero Part (Crown-Linked)",
+    "ref": null,
+    "tris": 8200,
+    "verts": 4140,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 9,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 985.2,
+    "rt_meshes": 1,
+    "rt_tris": 8200,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "P3",
+    "slug": "hair_p03_wavy_tousled",
+    "group": "promoted",
+    "gender": "male",
+    "label": "Fluffy Wavy Tousled (Sealed)",
+    "ref": null,
+    "tris": 8272,
+    "verts": 4176,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 9,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 987.1,
+    "rt_meshes": 1,
+    "rt_tris": 8272,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "M1",
+    "slug": "hair_m01_crop_textured",
+    "group": "new",
+    "gender": "male",
+    "label": "Textured Short Crop",
+    "ref": "male_hair_1.png",
+    "tris": 9712,
+    "verts": 4912,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 9,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 1027.2,
+    "rt_meshes": 1,
+    "rt_tris": 9712,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "M2",
+    "slug": "hair_m02_wavy_comma_perm",
+    "group": "new",
+    "gender": "male",
+    "label": "Wavy Comma Perm",
+    "ref": "male_hair_2.png",
+    "tris": 9232,
+    "verts": 4660,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 10,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 1013.6,
+    "rt_meshes": 1,
+    "rt_tris": 9232,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "M3",
+    "slug": "hair_m03_swept_pompadour",
+    "group": "new",
+    "gender": "male",
+    "label": "Swept-Back Pompadour",
+    "ref": "male_hair_3.png",
+    "tris": 7936,
+    "verts": 4006,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 10,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 978.1,
+    "rt_meshes": 1,
+    "rt_tris": 7936,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "M4",
+    "slug": "hair_m04_middle_part_comma",
+    "group": "new",
+    "gender": "male",
+    "label": "6/4 Middle-Part Comma",
+    "ref": "male_hair_4.png",
+    "tris": 8992,
+    "verts": 4540,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 9,
+    "materials": [
+      "mat_hair"
+    ],
+    "glb_kb": 1007.0,
+    "rt_meshes": 1,
+    "rt_tris": 8992,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair"
+    ]
+  }
+]

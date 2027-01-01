@@ -29,4 +29,8 @@
 4. [04-threejs-migration-and-skills-blueprint.md](./04-threejs-migration-and-skills-blueprint.md)  
    *Bản thiết kế Giai đoạn 0 (26/12/2026): lịch sử dọn 10 skill đầu tiên, plugin Blender MCP, gói Three.js và lộ trình migrate.*
 5. [05-artstyle-analysis-and-character-pipeline-v2.md](./05-artstyle-analysis-and-character-pipeline-v2.md)  
-   ***Chuẩn hiện hành (Art Bible v2.0 – 27/12/2026):** Phân tích lý do chuyển dịch v1 → v2, thông số nhân vật đo đạc thực tế (`5.5–6.2` đầu + `hair_socket` + 9 kiểu tóc), kiểm định tinh gọn `25 → 21` skill và playbook tối ưu luồng Agent.*
+   *Art Bible v2.0 (27/12/2026): Phân tích lý do chuyển dịch v1 → v2, thông số nhân vật đo đạc thực tế (`5.5–6.2` đầu + `hair_socket`), kiểm định tinh gọn `25 → 21` skill và playbook tối ưu luồng Agent.*
+6. [06-anime-hair-style-and-agent-guide.md](./06-anime-hair-style-and-agent-guide.md)  
+   *Hướng dẫn tạo tóc anime v3 (lịch sử trước khi thống nhất sang chuẩn Pixar Sculpted Velvet Hair).*
+7. [07-unified-pixar-hair-design-bible.md](./07-unified-pixar-hair-design-bible.md)  
+   ***Chuẩn hiện hành (Unified Pixar Hair Bible v4.0 – 01/01/2027):** Tổng hợp toàn bộ phong cách **Stylized Pixar Sculpted Velvet Hair**, giải phẫu sọ/tai đo đạc Nam & Nữ (`POSE` mode), 8 quy tắc thiết kế cốt lõi, bảng DO/DON'T, danh mục 12 GLB sản xuất và quy trình lặp 2 tốc độ.*

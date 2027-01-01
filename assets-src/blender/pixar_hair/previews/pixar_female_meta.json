@@ -1,0 +1,114 @@
+[
+  {
+    "code": "F1",
+    "slug": "hair_f01_side_tucked_silky",
+    "gender": "female",
+    "label": "Side-Tucked Silky + Clip",
+    "ref": "stylized_tuck",
+    "tris": 8192,
+    "glb_kb": 988.8,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -2.32,
+    "clipped_verts": 2,
+    "materials": [
+      "mat_hair",
+      "mat_accent"
+    ],
+    "rt_meshes": 1,
+    "rt_tris": 8192,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 4,
+    "rt_materials": [
+      "mat_accent",
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "F2",
+    "slug": "hair_f02_fluffy_twintails",
+    "gender": "female",
+    "label": "Fluffy Twintails (Folded C)",
+    "ref": "female_hair2.png",
+    "tris": 13460,
+    "glb_kb": 1175.7,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -3.74,
+    "clipped_verts": 14,
+    "materials": [
+      "mat_hair",
+      "mat_accent"
+    ],
+    "rt_meshes": 1,
+    "rt_tris": 13460,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 4,
+    "rt_materials": [
+      "mat_accent",
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "F3",
+    "slug": "hair_f03_low_twin_buns",
+    "gender": "female",
+    "label": "Swirled Twin Buns (Folded C)",
+    "ref": "female_hair3.png",
+    "tris": 12588,
+    "glb_kb": 1151.6,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.56,
+    "clipped_verts": 5,
+    "materials": [
+      "mat_hair",
+      "mat_accent"
+    ],
+    "rt_meshes": 1,
+    "rt_tris": 12588,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 4,
+    "rt_materials": [
+      "mat_accent",
+      "mat_hair"
+    ]
+  },
+  {
+    "code": "F4",
+    "slug": "hair_f04_half_up_layered",
+    "gender": "female",
+    "label": "Half-Up Layered (Pixar v4)",
+    "ref": "female_hair4.png",
+    "tris": 12116,
+    "glb_kb": 1117.7,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -2.54,
+    "clipped_verts": 6,
+    "materials": [
+      "mat_hair",
+      "mat_accent"
+    ],
+    "rt_meshes": 1,
+    "rt_tris": 12116,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 4,
+    "rt_materials": [
+      "mat_accent",
+      "mat_hair"
+    ]
+  }
+]

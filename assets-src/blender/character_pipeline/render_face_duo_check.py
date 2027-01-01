@@ -123,7 +123,7 @@ def _append_character_with_hair(gender: str, hair_slug: str, x_offset: float):
 
 def _render_duo_with_hair():
     bpy.ops.wm.read_homefile(use_empty=True)
-    _append_character_with_hair("male", "hair_m01_swept_side_layer", -0.22)
+    _append_character_with_hair("male", "hair_m01_crop_textured", -0.22)
     _append_character_with_hair("female", "hair_f01_side_tucked_silky", 0.22)
 
     tgt = Vector((0.0, -0.025, 1.485))

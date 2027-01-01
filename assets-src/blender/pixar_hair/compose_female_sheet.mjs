@@ -1,7 +1,6 @@
 /**
- * Composes TWO annotated contact sheets with direct ON-IMAGE SVG callout pins (A-H)
- * and leader lines so the user can name any editable part precisely (e.g. "M1-C", "F2-G"):
- *   - previews/sheet_male_4_hairs_annotated.png   (M1-M4)
+ * Composes the annotated female contact sheet with direct ON-IMAGE SVG callout pins (A-H)
+ * and leader lines so the user can name any editable part precisely (e.g. "F2-G"):
  *   - previews/sheet_female_4_hairs_annotated.png (F1-F4)
  */
 
@@ -15,7 +14,7 @@ const { chromium } = require("playwright-core");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PREV_DIR = path.join(__dirname, "previews");
-const META_PATH = path.join(PREV_DIR, "hairs_v3_meta.json");
+const META_PATH = path.join(PREV_DIR, "pixar_female_meta.json");
 const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 
 const meta = JSON.parse(fs.readFileSync(META_PATH, "utf8"));
@@ -268,7 +267,7 @@ async function renderSheet(browser, gender, items, outName, title, subtitle, foo
   <div class="sheet">
     <div class="header">
       <div>
-        <div class="kicker">USSH Virtual Sports Arena · Sculpted Anime Hair v3 (12-Vert Fluted Clumps · Calibrated to F4)</div>
+        <div class="kicker">USSH Virtual Sports Arena · Stylized Pixar Sculpted Velvet Hair (12-Vert Fluted Clumps)</div>
         <div class="title">${title}</div>
         <div class="subtitle">${subtitle}</div>
       </div>
@@ -283,7 +282,7 @@ async function renderSheet(browser, gender, items, outName, title, subtitle, foo
     </div>
     <div class="rows">${rowsHtml}</div>
     <div class="footer">
-      <span>assets-src/blender/hair_anime_v3/ · Bám trực tiếp 4-view refs trong HinhMau_Toc/</span>
+      <span>assets-src/blender/pixar_hair/ · Bám trực tiếp 4-view refs trong HinhMau_Toc/</span>
       <span>${footerRight}</span>
     </div>
   </div>
@@ -304,29 +303,17 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--disable-gpu-sandbox"],
 });
 
-const maleItems = meta.filter((m) => m.gender === "male");
 const femaleItems = meta.filter((m) => m.gender === "female");
 
-if (maleItems.length) {
-  await renderSheet(
-    browser,
-    "male",
-    maleItems,
-    "sheet_male_4_hairs_annotated.png",
-    "Bộ 4 Kiểu Tóc Nam Anime v3.2 (M1–M4) — Layer L0–L4 Thống Nhất & Đỉnh Phồng Bồng Bềnh",
-    "Khớp base nam gọn (1.679 m, POSE mode) · E→F liền mạch · Gốc tóc hợp nhất · M4 vuốt tơi nhẹ cân đối trán",
-    "Blender 5.3 Cycles AgX · POSE mode hair_socket · Round-Trip GLB Verified"
-  );
-}
 if (femaleItems.length) {
   await renderSheet(
     browser,
     "female",
     femaleItems,
     "sheet_female_4_hairs_annotated.png",
-    "Bộ 4 Kiểu Tóc Nữ Anime v3.2 (F1–F4) — Mái Dài Cân Đối, Đuôi Mịn & F1 Vén Tai Kẹp Tóc Mới",
-    "Khớp base nữ (1.633 m, POSE mode) · Không tomboy · F1 mới vén tai cách điệu + kẹp xanh navy · Giữ nguyên F4 gốc",
-    "Blender 5.3 Cycles AgX · Giữ nguyên F4 golden benchmark · Round-Trip GLB Verified"
+    "Bộ 4 Kiểu Tóc Nữ Pixar Thống Nhất v4 (F1–F4)",
+    "Đồng nhất Stylized Pixar Sculpted Velvet Hair với bộ Nam (M1–M4, P1–P3) · Khớp base nữ (1.633 m, POSE mode) · Nếp gấp phân đoạn & ôm sát vành tai thật · Kẹp/dây xanh cobalt-navy #2B5BB8",
+    "Blender 5.3 Cycles AgX · Giữ nguyên hair_free_04 gốc · Round-Trip GLB Verified"
   );
 }
 

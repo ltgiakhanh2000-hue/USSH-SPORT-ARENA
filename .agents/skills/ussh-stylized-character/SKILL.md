@@ -86,7 +86,15 @@ Stop trying to sculpt complex organic anime hair blindly from raw Python coordin
    - Reference benchmark `F4` (`hair_free_04_long_wavy_girl`, `10,124` tris, hollow cavity, smooth satin highlight).
 3. **Explicitly Forbidden:**
    - AAA realistic wispy alpha-card fuzz, voxel-melted play-doh bangs, sawtooth/broom bristle spikes, or tomboy/pixie cuts on the default female showcase roster.
-4. **Storage, Origin & Runtime Attachment:**
+4. **Sculpted Pixar Flow-First Rules (official pipeline: `assets-src/blender/pixar_hair/` — see `docs/visual-direction/07-unified-pixar-hair-design-bible.md`):**
+   - **Primary Flow First → Converging Back/Nape Wrap:** Always establish **one primary combing direction** across the entire head (typically sweeping front/crown → backward) and converge swept waves smoothly together around the occipital & nape centerline (`az → ±165..180°`). **Never** insert conflicting downward-pointing nape strips that cut across a swept-back flow.
+   - **Sub-Directions with 2–3 Broad Clumps Only:** Define secondary sub-directions (volume waves, curls, front accents) using **only 2–3 large, plush sculpted clumps per direction**. Never spam many small/redundant strips along the same direction (causes messy, fragmented silhouettes).
+   - **Crown-Continuous Bangs & Sealed Part Line:** Every bang (including lifted arched comma bangs) must grow continuously from the crown/part trajectory with shared overlapping root shoulders (`root_w ≈ 0.92–0.96`, `root_embed ≈ 0.005–0.0065 m`) — never detach bangs as floating strips. Seal the part line (`ngôi tóc`) by overlapping opposing root shoulders tightly across the part crease so the underlying hollow scalp shell NEVER peeks through as a bare gap.
+   - **Dense Ear-Hugging & Nape Continuity:** Wrap temple, over-ear, behind-ear, and nape masses densely and cohesively around the head silhouette (no sparse/thin gaps above the ears or neck) while keeping a clean watertight hollow cavity (`open_edges = 0`, `nonmanifold = 0`).
+   - **Longer/Wider Bangs Concealing Hollow Cap Rim:** Always extend bangs wide and long enough across the forehead & temples so the front edge/cavity (`hõm`) of the hollow scalp shell is NEVER exposed.
+   - **Full-Length Continuous Crown → Back → Nape Coverage:** Optimize clump count while keeping full-length waves spanning continuously from the crown/part all the way across the upper back, mid back, and into the nape — NEVER leave a smooth bare dome on top or back while only sculpting one region.
+   - **Anatomical Ear-Rim Hugging Sideburns & Hairline:** Position sideburns flush against the measured anterior ear rim (`az ≈ 72°–82°`, NOT floating forward on the cheek) and contour the hairline snugly around the top (`el ≈ +9°..+12°`, `az 90°–124°`) and rear rim (`az 128°–142°`) of the ear into the nape.
+5. **Storage, Origin & Runtime Attachment:**
    - Source: `assets-src/blender/scenes/hairs/<slug>.blend`
    - Export: `apps/web/public/assets/models/hairs/<slug>.glb`
    - Origin at cranium center `(0, 0, 0)`, facing `-Y` in Blender (`+Z` in Three.js), parented directly to `hair_socket` (`POSE` mode). Optional hairbands/ties use `mat_accent`.

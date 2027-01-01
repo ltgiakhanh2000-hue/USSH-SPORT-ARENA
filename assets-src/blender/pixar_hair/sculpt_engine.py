@@ -453,6 +453,25 @@ def _sculpted_flute_profile(
     ]
 
 
+def _piecewise_fold_spine(pts: Sequence[Vector], samples: int, tension: float) -> List[Vector]:
+    """Blend Catmull-Rom curve with exact piecewise-linear segments sharing the same (k, t)
+    parameterization so every bend corner locks crisply at `pts[k]` (beveled Pixar folds).
+    """
+    n = len(pts)
+    if n < 3 or tension <= 1e-4:
+        return [p.copy() for p in pts]
+    smooth = catmull_rom(pts, samples)
+    segs = n - 1
+    out: List[Vector] = []
+    for i in range(samples):
+        u = (i / float(max(1, samples - 1))) * segs
+        k = min(segs - 1, int(u))
+        t = u - k
+        lin = pts[k].lerp(pts[k + 1], t)
+        out.append(smooth[i].lerp(lin, clamp(tension, 0.0, 0.92)))
+    return out
+
+
 def add_sculpted_lock(
     bm: bmesh.types.BMesh,
     uv_layer,
@@ -475,6 +494,7 @@ def add_sculpted_lock(
     tip_curl: Optional[Vector] = None,
     root_embed: float = 0.0,
     soft_tip: bool = False,
+    fold_tension: float = 0.0,
     clearance: float = 0.0034,
     use_clearance: bool = True,
     roll_deg: float = 0.0,
@@ -485,7 +505,10 @@ def add_sculpted_lock(
 ) -> List[bmesh.types.BMFace]:
     col_layer = _get_col_layer(bm)
     pts = [Vector((-p.x, p.y, p.z)) if flip_x else p.copy() for p in guide_pts]
-    spine = catmull_rom(pts, samples)
+    if fold_tension > 1e-4 and len(pts) >= 3:
+        spine = _piecewise_fold_spine(pts, samples, fold_tension)
+    else:
+        spine = catmull_rom(pts, samples)
 
     # Seamless root fusion: sink root inward into base shell/part line so ZERO step caps show
     if root_embed > 0.0 and samples >= 3:
@@ -767,6 +790,10 @@ def add_gather_stream(
     ao_scale: float = 1.0,
     roll_deg: float = 0.0,
     clearance: float = 0.0044,
+    crest: float = 0.15,
+    flute: float = 0.09,
+    mid_swell: float = 0.14,
+    fold_tension: float = 0.0,
 ) -> None:
     """Curves a sculpted lock cleanly across the cranium directly INTO a hair-tie anchor."""
     p0 = skull_pt(base, start_az, start_el, loft_start, ear=ear_follow)
@@ -784,8 +811,9 @@ def add_gather_stream(
         width=width, thickness=thickness, samples=samples,
         root_w=0.92, root_th=0.38, root_embed=0.0068,
         taper_start=0.60, tip_w=0.28,
-        mid_swell=0.14, crest=0.15, flute=0.09,
-        soft_tip=True, roll_deg=roll_deg, ao_scale=ao_scale, clearance=clearance,
+        mid_swell=mid_swell, crest=crest, flute=flute,
+        soft_tip=True, fold_tension=fold_tension, roll_deg=roll_deg,
+        ao_scale=ao_scale, clearance=clearance,
     )
 
 
@@ -846,6 +874,10 @@ def add_sculpted_tail(
     samples: int = 10,
     side_sign: float = 0.0,
     soft_tip: bool = True,
+    lock_thickness: float = 0.0130,
+    crest: float = 0.17,
+    flute: float = 0.10,
+    mid_swell: float = 0.26,
 ) -> List[bmesh.types.BMFace]:
     """Cohesive sculpted ponytail/twintail: accent tie + core + curved fluted clumps."""
     d = axis_dir.normalized()
@@ -872,8 +904,8 @@ def add_sculpted_tail(
         bm, uv_layer, base, core_pts,
         width=bulge * 1.50, thickness=bulge * 0.82, samples=samples,
         root_w=0.45, taper_start=0.58 if soft_tip else 0.46,
-        tip_w=0.28 if soft_tip else 0.14, crest=0.16, flute=0.09,
-        mid_swell=0.28, soft_tip=soft_tip,
+        tip_w=0.28 if soft_tip else 0.14, crest=crest, flute=flute,
+        mid_swell=mid_swell, soft_tip=soft_tip,
         out_hint=d + Vector((0.0, 0.0, 0.3)), clearance=0.005, ao_scale=0.84,
     )
 
@@ -894,10 +926,10 @@ def add_sculpted_tail(
         hint = (right * ca + out_d * (0.9 + 0.4 * sa) + Vector((0.0, 0.0, 0.18))).normalized()
         add_sculpted_lock(
             bm, uv_layer, base, pts,
-            width=bulge * 0.86, thickness=0.0130, samples=samples,
+            width=bulge * 0.86, thickness=lock_thickness, samples=samples,
             root_w=0.44, taper_start=0.60 if soft_tip else 0.48,
             tip_w=0.24 if soft_tip else 0.08,
-            crest=0.17, flute=0.10, mid_swell=0.26,
+            crest=crest, flute=flute, mid_swell=mid_swell,
             roll_deg=ca * -16.0, soft_tip=soft_tip,
             out_hint=hint, clearance=0.005, ao_scale=1.0,
         )
@@ -914,6 +946,10 @@ def add_sculpted_bun(
     tie_radius: float = 0.021,
     tie_tube_r: float = 0.0068,
     wrap_count: int = 6,
+    lock_thickness: float = 0.011,
+    crest: float = 0.16,
+    flute: float = 0.09,
+    mid_swell: float = 0.20,
 ) -> List[bmesh.types.BMFace]:
     """Plush swirled low twin bun (Ref: female_hair3.png) with fluted wraps + accent ring."""
     d = axis_dir.normalized()
@@ -954,9 +990,9 @@ def add_sculpted_bun(
         out_dir = (u * math.cos(base_th + 1.2) + v * math.sin(base_th + 1.2) + d * 0.55).normalized()
         add_sculpted_lock(
             bm, uv_layer, base, pts,
-            width=bun_radius * 0.78, thickness=0.011, samples=9,
+            width=bun_radius * 0.78, thickness=lock_thickness, samples=9,
             root_w=0.68, taper_start=0.58, tip_w=0.30,
-            crest=0.16, flute=0.09, mid_swell=0.20,
+            crest=crest, flute=flute, mid_swell=mid_swell,
             soft_tip=True, out_hint=out_dir, use_clearance=False, ao_scale=1.0,
         )
     return tie_faces
