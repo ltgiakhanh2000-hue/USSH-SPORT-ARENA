@@ -267,13 +267,13 @@ async function renderSheet(browser, gender, items, outName, title, subtitle, foo
   <div class="sheet">
     <div class="header">
       <div>
-        <div class="kicker">USSH Virtual Sports Arena · Stylized Pixar Sculpted Velvet Hair (12-Vert Fluted Clumps)</div>
+        <div class="kicker">USSH Virtual Sports Arena · Method A — HD Multi-Strand Sculpted Mesh v5.0 (24-Vert 5-Ridge + Splits)</div>
         <div class="title">${title}</div>
         <div class="subtitle">${subtitle}</div>
       </div>
       <div class="pills">
         <span class="pill">0 Non-Manifold · 0 Open Edges</span>
-        <span class="pill dark">1024px Velvety Charcoal-Espresso PBR</span>
+        <span class="pill dark">2048px Multi-Strand Charcoal-Espresso PBR</span>
       </div>
     </div>
     <div class="legend">
@@ -311,8 +311,8 @@ if (femaleItems.length) {
     "female",
     femaleItems,
     "sheet_female_4_hairs_annotated.png",
-    "Bộ 4 Kiểu Tóc Nữ Pixar Thống Nhất v4 (F1–F4)",
-    "Đồng nhất Stylized Pixar Sculpted Velvet Hair với bộ Nam (M1–M4, P1–P3) · Khớp base nữ (1.633 m, POSE mode) · Nếp gấp phân đoạn & ôm sát vành tai thật · Kẹp/dây xanh cobalt-navy #2B5BB8",
+    "Bộ 4 Kiểu Tóc Nữ HD Multi-Strand v5.0 (F1–F4)",
+    "Đồng nhất Method A (24-vert 5-ridge + split sub-strands + wispy flyaways) với bộ Nam (M1–M4, P1–P3) · Khớp base nữ (1.633 m, POSE mode) · Kẹp/dây xanh cobalt-navy #2B5BB8",
     "Blender 5.3 Cycles AgX · Giữ nguyên hair_free_04 gốc · Round-Trip GLB Verified"
   );
 }

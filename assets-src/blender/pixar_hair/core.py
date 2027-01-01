@@ -194,7 +194,7 @@ class Base:
     def push_out(self, p: Vector, margin: float = 0.0028, max_dist: float = 0.14) -> Vector:
         sd, loc, nor = self.signed_dist(p, max_dist)
         if loc is not None and nor is not None and sd < margin:
-            return loc + nor * margin
+            return p + nor * (margin - sd)
         return p.copy()
 
 

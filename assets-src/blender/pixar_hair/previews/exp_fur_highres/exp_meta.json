@@ -1,0 +1,121 @@
+{
+  "m4_base": {
+    "gender": "male",
+    "code": "M4",
+    "method": "baseline",
+    "prod_slug": "hair_m04_middle_part_comma",
+    "tris": 8992,
+    "verts": 4540,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -4.19,
+    "clipped_verts": 9,
+    "materials": [
+      "mat_hair"
+    ]
+  },
+  "m4_hd": {
+    "gender": "male",
+    "code": "M4",
+    "method": "hd_mesh",
+    "tris": 66800,
+    "verts": 33590,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -14.74,
+    "clipped_verts": 31,
+    "materials": [
+      "mat_hair_hd"
+    ],
+    "split_strands": 53,
+    "flyaway_wisps": 20,
+    "profile": "24-vert 5-ridge + 16-vert splits",
+    "tex_size": "2048px",
+    "glb_kb": 5255.2,
+    "rt_meshes": 1,
+    "rt_tris": 66800,
+    "rt_nonmanifold": 0,
+    "rt_open_edges": 0,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 3,
+    "rt_materials": [
+      "mat_hair_hd"
+    ]
+  },
+  "m4_fur": {
+    "gender": "male",
+    "code": "M4",
+    "method": "fur_curves",
+    "curves": 25000,
+    "points_per_curve": 15,
+    "total_points": 375000,
+    "under_fur_curves": 3600,
+    "bundle_curves": 18405,
+    "flyaway_curves": 2995,
+    "shader": "Principled Hair BSDF (CHIANG/MELANIN)",
+    "hair_type": "STRIP",
+    "blend_kb": 6261.2
+  },
+  "f4_base": {
+    "gender": "female",
+    "code": "F4",
+    "method": "baseline",
+    "prod_slug": "hair_f04_half_up_layered",
+    "tris": 12116,
+    "verts": 6122,
+    "nonmanifold": 0,
+    "open_edges": 0,
+    "min_clearance_mm": -2.54,
+    "clipped_verts": 6,
+    "materials": [
+      "mat_hair",
+      "mat_accent"
+    ]
+  },
+  "f4_hd": {
+    "gender": "female",
+    "code": "F4",
+    "method": "hd_mesh",
+    "tris": 92344,
+    "verts": 46425,
+    "nonmanifold": 1,
+    "open_edges": 0,
+    "min_clearance_mm": -4.47,
+    "clipped_verts": 13,
+    "materials": [
+      "mat_hair_hd",
+      "mat_accent"
+    ],
+    "split_strands": 69,
+    "flyaway_wisps": 26,
+    "profile": "24-vert 5-ridge + 16-vert splits",
+    "tex_size": "2048px",
+    "glb_kb": 6004.2,
+    "rt_meshes": 1,
+    "rt_tris": 92343,
+    "rt_nonmanifold": 3,
+    "rt_open_edges": 1,
+    "rt_has_uv": true,
+    "rt_has_col": true,
+    "rt_tex_count": 4,
+    "rt_materials": [
+      "mat_accent",
+      "mat_hair_hd"
+    ]
+  },
+  "f4_fur": {
+    "gender": "female",
+    "code": "F4",
+    "method": "fur_curves",
+    "curves": 30250,
+    "points_per_curve": 16,
+    "total_points": 484000,
+    "under_fur_curves": 4200,
+    "bundle_curves": 22403,
+    "flyaway_curves": 3647,
+    "shader": "Principled Hair BSDF (CHIANG/MELANIN)",
+    "hair_type": "STRIP",
+    "blend_kb": 8101.3
+  }
+}

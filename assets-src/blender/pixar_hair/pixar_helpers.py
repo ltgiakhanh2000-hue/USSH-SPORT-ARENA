@@ -57,10 +57,10 @@ def build_pixar_tapered_shell(
     side_loft: float = 0.010,
     back_loft: float = 0.016,
     part_depth: float = 0.0026,
-    flute_count: int = 16,
-    flute_amp: float = 0.0007,
-    na: int = 40,
-    nv: int = 10,
+    flute_count: int = 30,
+    flute_amp: float = 0.0012,
+    na: int = 60,
+    nv: int = 15,
 ) -> None:
     """Watertight double-walled hollow scalp shell with measured snug ear contour."""
     hl = hairline_pts if hairline_pts is not None else PIXAR_SNUG_EAR_HAIRLINE
@@ -132,6 +132,9 @@ def add_pixar_wave_lock(
     out_hint: Optional[Vector] = None,
     ao_scale: float = 1.0,
     flip_x: bool = False,
+    hd_splits: Optional[int] = None,
+    hd_wisp: Optional[bool] = None,
+    hd_rad_lift: float = 0.36,
 ) -> List[bmesh.types.BMFace]:
     """Smooth thick Pixar sculpted wave mass with optional sinusoidal 3D S-wave or crisp folds."""
     pts = [p.copy() for p in guide_pts]
@@ -163,6 +166,7 @@ def add_pixar_wave_lock(
         root_embed=root_embed, soft_tip=soft_tip, clearance=clearance,
         use_clearance=use_clearance, roll_deg=roll_deg, out_hint=out_hint,
         ao_scale=ao_scale, flip_x=flip_x,
+        hd_splits=hd_splits, hd_wisp=hd_wisp, hd_rad_lift=hd_rad_lift,
     )
 
 
@@ -203,6 +207,7 @@ def add_pixar_sideburns(
         crest=0.14, flute=0.04, mid_swell=0.12,
         soft_tip=True, tip_ext=0.0020,
         clearance=0.0030, ao_scale=ao_scale,
+        hd_splits=2, hd_wisp=False, hd_rad_lift=0.28,
     )
 
     if add_rear_rim:
@@ -226,6 +231,7 @@ def add_pixar_sideburns(
             crest=0.14, flute=0.04, mid_swell=0.14,
             soft_tip=True, tip_ext=0.0020,
             clearance=0.0038, ao_scale=ao_scale,
+            hd_splits=2, hd_wisp=False, hd_rad_lift=0.28,
         )
 
 

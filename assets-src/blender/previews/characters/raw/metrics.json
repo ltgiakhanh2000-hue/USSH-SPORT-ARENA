@@ -1,0 +1,80 @@
+{
+  "male": {
+    "slug": "char_student_male",
+    "gender": "male",
+    "height_m": 1.721,
+    "head_height_m": 0.314,
+    "head_ratio": 5.48,
+    "min_z": -0.0,
+    "tris": 14147,
+    "glb_mb": 0.892,
+    "materials": [
+      "mat_accent",
+      "mat_eye",
+      "mat_hair",
+      "mat_shoes",
+      "mat_skin",
+      "mat_uniform_bottom",
+      "mat_uniform_top"
+    ],
+    "material_count": 7,
+    "armature": "arm_student",
+    "bone_count": 23,
+    "max_bone_influences": 2,
+    "shape_keys": [
+      "char_m_body:blink=0.0",
+      "char_m_body:smile=0.0"
+    ],
+    "mesh_count": 7,
+    "mesh_names": [
+      "char_m_body",
+      "char_m_collar",
+      "char_m_eyebrows",
+      "char_m_eyes",
+      "char_m_hair",
+      "char_m_shoelaces",
+      "char_m_shoes"
+    ],
+    "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_male.blend",
+    "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_male.glb"
+  },
+  "female": {
+    "slug": "char_student_female",
+    "gender": "female",
+    "height_m": 1.658,
+    "head_height_m": 0.289,
+    "head_ratio": 5.74,
+    "min_z": -0.0,
+    "tris": 14627,
+    "glb_mb": 0.996,
+    "materials": [
+      "mat_accent",
+      "mat_eye",
+      "mat_hair",
+      "mat_shoes",
+      "mat_skin",
+      "mat_uniform_bottom",
+      "mat_uniform_top"
+    ],
+    "material_count": 7,
+    "armature": "arm_student",
+    "bone_count": 23,
+    "max_bone_influences": 2,
+    "shape_keys": [
+      "char_f_body:blink=0.0",
+      "char_f_body:smile=0.0"
+    ],
+    "mesh_count": 7,
+    "mesh_names": [
+      "char_f_body",
+      "char_f_collar",
+      "char_f_eyebrows",
+      "char_f_eyes",
+      "char_f_hair",
+      "char_f_shoelaces",
+      "char_f_shoes"
+    ],
+    "blend_path": "D:\\USSH-Game\\assets-src\\blender\\scenes\\char_student_female.blend",
+    "glb_path": "D:\\USSH-Game\\apps\\web\\public\\assets\\models\\char_student_female.glb"
+  }
+}

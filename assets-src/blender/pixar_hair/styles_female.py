@@ -164,6 +164,7 @@ def _add_rounded_nape_hug(bm, uv, base, nape_z: float = -0.104) -> None:
             taper_start=0.64, tip_w=0.28, crest=0.17, flute=0.055,
             mid_swell=0.20, soft_tip=True, clearance=0.0042,
             ao_scale=0.93 + 0.04 * (idx % 2),
+            hd_splits=1, hd_wisp=False,
         )
 
 
@@ -225,8 +226,8 @@ def build_f1_side_tucked_silky(base: Base) -> Tuple:
             mid_swell=0.22, soft_tip=True, fold_tension=ft, clearance=0.0056,
         )
 
-    # Signature USSH cobalt-navy hairclip accent on tucked side (+X, seated cleanly ON TOP of outer ribbon)
-    clip_p = skull_pt(base, 64.0, 24.0, 0.050, ear=0.74)
+    # Signature USSH cobalt-navy hairclip accent on tucked side (+X, proud above HD split ribbons)
+    clip_p = skull_pt(base, 64.0, 24.0, 0.056, ear=0.74)
     clip_n = clip_p.normalized()
     clip_t = Vector((0.35, 0.92, -0.18)).normalized()
     add_hair_clip(bm, uv, clip_p, clip_n, clip_t, length=0.050, width=0.0132, thickness=0.0076, mat_index=1)

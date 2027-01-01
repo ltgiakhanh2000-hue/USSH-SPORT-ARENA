@@ -183,6 +183,10 @@ def build_sculpted_crown_shell(
     ao_inner: float = 0.50,
 ) -> List[bmesh.types.BMFace]:
     """Closed thin hollow crown dome with recessed hairline, part valley & radial flutes."""
+    na = max(na, 60)
+    nv = max(nv, 15)
+    flute_count = max(flute_count, 30)
+    flute_amp = max(flute_amp, 0.0012)
     col_layer = _get_col_layer(bm)
     outer_rings, inner_rings, uv_rings, ao_o_rings, ao_i_rings = [], [], [], [], []
 
@@ -314,6 +318,8 @@ def add_under_curtain(
     ao_in: float = 0.48,
     loft_bump: float = 0.0,
 ) -> List[bmesh.types.BMFace]:
+    na = max(na, 28)
+    nv = max(nv, 12)
     col_layer = _get_col_layer(bm)
     cols_pts, cols_nrm = [], []
 
@@ -423,34 +429,104 @@ def add_under_curtain(
 
 
 # ---------------------------------------------------------------------------
-# 3. 12-Vertex Multi-Fluted Sculpted Lock Profile (With Baked Sub-Flute AO)
+# 3. 24-Vertex Multi-Ridge HD Profile + 16-Vertex Split/Wisp Profile (v5.0)
 # ---------------------------------------------------------------------------
 
 def _sculpted_flute_profile(
-    crest: float = 0.22,
+    crest: float = 0.24,
     flute: float = 0.14,
-    cup: float = 0.18,
+    cup: float = 0.16,
 ) -> List[Tuple[float, float, float]]:
-    """12-vertex sculpted cross-section matching hand-sculpted stylized anime hair:
-      - soft central ridge (AO 1.00)
-      - two longitudinal sub-flute grooves (AO 0.84) + secondary shoulders (AO 0.96)
-      - feathered tapered flanks (AO 0.78)
-      - gently concave skull-hugging underside (AO 0.58-0.66)
-    """
-    return [
-        (0.00, 0.92 + crest, 1.00),                       # 0: center sculpted ridge
-        (0.28, 0.70 + crest * 0.30 - flute, 0.84),        # 1: right inner sub-flute groove
-        (0.56, 0.74 + crest * 0.32, 0.96),                # 2: right secondary strand ridge
-        (0.84, 0.36 - cup * 0.18, 0.86),                  # 3: right outer slope
-        (1.00, -0.02 - cup * 0.52, 0.78),                 # 4: right feathered wing
-        (0.60, -0.30 - cup * 0.18, 0.65),                 # 5: right concave underside
-        (0.00, -0.36 - cup * 0.08, 0.58),                 # 6: underside center
-        (-0.60, -0.30 - cup * 0.18, 0.65),                # 7: left concave underside
-        (-1.00, -0.02 - cup * 0.52, 0.78),                # 8: left feathered wing
-        (-0.84, 0.36 - cup * 0.18, 0.86),                 # 9: left outer slope
-        (-0.56, 0.74 + crest * 0.32, 0.96),               # 10: left secondary strand ridge
-        (-0.28, 0.70 + crest * 0.30 - flute, 0.84),       # 11: left inner sub-flute groove
+    """24-vertex sculpted cross-section: 5 fiber ridges + 4 deep grooves + even underside."""
+    right_top = [
+        (0.00, 0.96 + crest, 1.00),                          # 0: center ridge
+        (0.14, 0.78 + crest * 0.22 - flute * 0.98, 0.67),    # 1: groove 1R
+        (0.28, 0.90 + crest * 0.72, 0.98),                   # 2: ridge 1R
+        (0.43, 0.68 + crest * 0.16 - flute * 1.02, 0.65),    # 3: groove 2R
+        (0.58, 0.80 + crest * 0.58, 0.95),                   # 4: ridge 2R
+        (0.73, 0.50 - cup * 0.10 - flute * 0.62, 0.70),      # 5: groove 3R
+        (0.87, 0.38 - cup * 0.20, 0.88),                     # 6: shoulder R
+        (1.00, -0.02 - cup * 0.52, 0.72),                    # 7: feathered wing R
     ]
+    bottom = [
+        (0.80, -0.20 - cup * 0.30, 0.61),                    # 8
+        (0.58, -0.29 - cup * 0.20, 0.55),                    # 9
+        (0.36, -0.34 - cup * 0.14, 0.52),                    # 10
+        (0.18, -0.37 - cup * 0.10, 0.49),                    # 11
+        (0.00, -0.39 - cup * 0.08, 0.48),                    # 12
+        (-0.18, -0.37 - cup * 0.10, 0.49),                   # 13
+        (-0.36, -0.34 - cup * 0.14, 0.52),                   # 14
+        (-0.58, -0.29 - cup * 0.20, 0.55),                   # 15
+        (-0.80, -0.20 - cup * 0.30, 0.61),                   # 16
+    ]
+    left_top = [(-x, y, ao) for x, y, ao in reversed(right_top[1:])]
+    return right_top + bottom + left_top  # 24 verts
+
+
+def _sculpted_split_profile_16(
+    crest: float = 0.22,
+    flute: float = 0.12,
+    cup: float = 0.14,
+) -> List[Tuple[float, float, float]]:
+    """16-vertex fine ribbed profile for split secondary sub-strands & wispy flyaways."""
+    return [
+        (0.00, 0.94 + crest, 1.00),
+        (0.22, 0.72 + crest * 0.20 - flute * 0.90, 0.70),
+        (0.46, 0.80 + crest * 0.55, 0.96),
+        (0.72, 0.48 - cup * 0.12, 0.86),
+        (1.00, -0.02 - cup * 0.48, 0.72),
+        (0.76, -0.22 - cup * 0.26, 0.60),
+        (0.48, -0.32 - cup * 0.16, 0.54),
+        (0.22, -0.36 - cup * 0.10, 0.50),
+        (0.00, -0.38 - cup * 0.08, 0.48),
+        (-0.22, -0.36 - cup * 0.10, 0.50),
+        (-0.48, -0.32 - cup * 0.16, 0.54),
+        (-0.76, -0.22 - cup * 0.26, 0.60),
+        (-1.00, -0.02 - cup * 0.48, 0.72),
+        (-0.72, 0.48 - cup * 0.12, 0.86),
+        (-0.46, 0.80 + crest * 0.55, 0.96),
+        (-0.22, 0.72 + crest * 0.20 - flute * 0.90, 0.70),
+    ]
+
+
+def _build_spine_frames(
+    spine: Sequence[Vector],
+    out_hint: Optional[Vector] = None,
+) -> Tuple[List[Vector], List[Vector]]:
+    n = len(spine)
+    N_list: List[Vector] = []
+    B_list: List[Vector] = []
+    prev_N: Optional[Vector] = None
+    prev_B: Optional[Vector] = None
+    for idx, c in enumerate(spine):
+        tg = (spine[min(n - 1, idx + 1)] - spine[max(0, idx - 1)]).normalized()
+        if tg.length < 1e-6:
+            tg = Vector((0.0, 0.0, -1.0))
+        if out_hint is not None:
+            n_ref = out_hint.normalized()
+        else:
+            if c.z > -0.05:
+                n_ref = c.normalized() if c.length > 1e-6 else Vector((0.0, -1.0, 0.0))
+            else:
+                h_ref = Vector((c.x, c.y, 0.0))
+                h_ref = h_ref.normalized() if h_ref.length > 1e-6 else Vector((0.0, 1.0, 0.0))
+                n_ref = c.normalized().lerp(h_ref, sm(-0.05, -0.14, c.z)).normalized()
+        N = n_ref - tg * n_ref.dot(tg)
+        if N.length < 1e-5:
+            N = prev_N if prev_N is not None else Vector((0.0, -1.0, 0.0))
+        N.normalize()
+        if prev_N is not None:
+            bl = prev_N * 0.50 + N * 0.50
+            bl -= tg * bl.dot(tg)
+            if bl.length > 1e-5:
+                N = bl.normalized()
+        B = tg.cross(N).normalized()
+        if prev_B is not None and B.dot(prev_B) < 0.0:
+            B = -B
+        prev_N, prev_B = N, B
+        N_list.append(N)
+        B_list.append(B)
+    return N_list, B_list
 
 
 def _piecewise_fold_spine(pts: Sequence[Vector], samples: int, tension: float) -> List[Vector]:
@@ -502,16 +578,52 @@ def add_sculpted_lock(
     out_hint: Optional[Vector] = None,
     ao_scale: float = 1.0,
     flip_x: bool = False,
+    hd_splits: Optional[int] = None,
+    hd_wisp: Optional[bool] = None,
+    hd_rad_lift: float = 0.36,
+    _is_sub: bool = False,
 ) -> List[bmesh.types.BMFace]:
     col_layer = _get_col_layer(bm)
     pts = [Vector((-p.x, p.y, p.z)) if flip_x else p.copy() for p in guide_pts]
-    if fold_tension > 1e-4 and len(pts) >= 3:
-        spine = _piecewise_fold_spine(pts, samples, fold_tension)
+
+    # Resolve Method A HD split & wisp behavior (only on primary locks)
+    eff_splits = 0
+    eff_wisp = False
+    eff_width = width
+    eff_samples = samples
+    eff_fold = fold_tension
+    if not _is_sub:
+        eff_samples = max(20, min(22, samples + 6))
+        if fold_tension > 1e-4:
+            eff_fold = fold_tension * 0.65
+        if hd_splits is None:
+            if ao_scale < 0.88 or width < 0.032:
+                eff_splits = 0
+            elif width >= 0.068:
+                eff_splits = 3
+            else:
+                eff_splits = 2
+        else:
+            eff_splits = max(0, int(hd_splits))
+        if eff_splits > 0:
+            eff_width = width * 0.90
+        if hd_wisp is None:
+            # Deterministic ~50-60% hero selection -> ~14-22 tasteful flyaways per style
+            p0 = pts[0]
+            h_val = (abs(int(round(abs(p0.x) * 1000))) * 73 + abs(int(round(p0.y * 1000))) * 31 + abs(int(round(p0.z * 1000))) * 17) % 10
+            eff_wisp = (width >= 0.042 and ao_scale >= 0.90 and h_val < 6)
+        else:
+            eff_wisp = bool(hd_wisp)
     else:
-        spine = catmull_rom(pts, samples)
+        eff_samples = min(16, max(12, samples))
+
+    if eff_fold > 1e-4 and len(pts) >= 3:
+        spine = _piecewise_fold_spine(pts, eff_samples, eff_fold)
+    else:
+        spine = catmull_rom(pts, eff_samples)
 
     # Seamless root fusion: sink root inward into base shell/part line so ZERO step caps show
-    if root_embed > 0.0 and samples >= 3:
+    if root_embed > 0.0 and eff_samples >= 3:
         r0 = spine[0].normalized() if spine[0].length > 1e-6 else Vector((0.0, 0.0, 1.0))
         r1 = spine[1].normalized() if spine[1].length > 1e-6 else r0
         spine[0] = spine[0] - r0 * root_embed
@@ -529,8 +641,8 @@ def add_sculpted_lock(
     # Optional smooth organic tip flick/curl
     if tip_curl is not None:
         curl_v = Vector((-tip_curl.x, tip_curl.y, tip_curl.z)) if flip_x else tip_curl
-        for idx in range(samples):
-            t = idx / float(max(1, samples - 1))
+        for idx in range(eff_samples):
+            t = idx / float(max(1, eff_samples - 1))
             if t > 0.58:
                 u_c = ((t - 0.58) / 0.42) ** 2
                 spine[idx] = spine[idx] + curl_v * u_c
@@ -539,43 +651,19 @@ def add_sculpted_lock(
         # Keep embedded root (index 0) tucked cleanly so clearance never pops root outward
         spine = _relax_spine_clearance(spine, base, clearance=clearance + thickness * 0.44, pin_start=1, iters=8)
 
-    prof = _sculpted_flute_profile(crest=crest, flute=flute, cup=cup)
+    # Use deeper 5-ridge flute intensity on primary 24-vert locks, fine 16-vert on splits/wisps
+    if _is_sub:
+        prof = _sculpted_split_profile_16(crest=crest, flute=max(flute, 0.12), cup=cup)
+    else:
+        prof = _sculpted_flute_profile(crest=max(crest, 0.22), flute=max(flute, 0.135), cup=cup)
     K = len(prof)
     rings, uv_rings, ao_rings = [], [], []
 
-    prev_N: Optional[Vector] = None
-    prev_B: Optional[Vector] = None
+    N_list, B_list = _build_spine_frames(spine, out_hint=out_hint)
 
     for idx, c in enumerate(spine):
-        t = idx / float(max(1, samples - 1))
-        tg = (spine[min(samples - 1, idx + 1)] - spine[max(0, idx - 1)]).normalized()
-        if tg.length < 1e-6:
-            tg = Vector((0.0, 0.0, -1.0))
-
-        if out_hint is not None:
-            n_ref = out_hint.normalized()
-        else:
-            if c.z > -0.05:
-                n_ref = c.normalized() if c.length > 1e-6 else Vector((0.0, -1.0, 0.0))
-            else:
-                h_ref = Vector((c.x, c.y, 0.0))
-                h_ref = h_ref.normalized() if h_ref.length > 1e-6 else Vector((0.0, 1.0, 0.0))
-                n_ref = c.normalized().lerp(h_ref, sm(-0.05, -0.14, c.z)).normalized()
-
-        N = n_ref - tg * n_ref.dot(tg)
-        if N.length < 1e-5:
-            N = prev_N if prev_N is not None else Vector((0.0, -1.0, 0.0))
-        N.normalize()
-        if prev_N is not None:
-            bl = prev_N * 0.50 + N * 0.50
-            bl -= tg * bl.dot(tg)
-            if bl.length > 1e-5:
-                N = bl.normalized()
-
-        B = tg.cross(N).normalized()
-        if prev_B is not None and B.dot(prev_B) < 0.0:
-            B = -B
-        prev_N, prev_B = N, B
+        t = idx / float(max(1, eff_samples - 1))
+        N, B = N_list[idx], B_list[idx]
 
         ang_deg = roll_fn(t) if roll_fn is not None else (roll_deg * sm(0.0, 1.0, t))
         if flip_x:
@@ -595,18 +683,29 @@ def add_sculpted_lock(
             w_env = lerp(tip_w, g_in * swell, leaf)
 
         th_env = lerp(root_th, 1.0, sm(0.0, 0.18, t)) * lerp(1.0, tip_th, sm(taper_start * 0.80, 1.0, t) ** 1.08)
-        half_w = max(0.0011, width * 0.5 * w_env)
-        half_t = max(0.0009, thickness * 0.5 * th_env)
+        # Safe minimum ring spacing prevents degenerate/non-manifold tip welding on GLB round-trip
+        half_w = max(0.0015, eff_width * 0.5 * w_env)
+        half_t = max(0.0012, thickness * 0.5 * th_env)
 
-        root_ao = lerp(0.72, 1.0, sm(0.0, 0.20, t)) * ao_scale
+        root_ao = lerp(0.70, 1.0, sm(0.0, 0.20, t)) * ao_scale
+        # Per-lock deterministic micro-offset prevents separate locks clamped to the exact same BVH
+        # point from accidentally welding during GLB round-trip remove_doubles(dist=1e-5).
+        _p0 = guide_pts[0]
+        _lh = (
+            abs(int(round(abs(_p0.x) * 1000.0))) * 73
+            + abs(int(round((_p0.y + 1.0) * 1000.0))) * 31
+            + abs(int(round(width * 10000.0))) * 19
+            + (7 if _is_sub else 0)
+        ) % 17
+        lock_margin_eps = _lh * 0.000032
         ring, uvr, aor = [], [], []
         for x_s, y_s, ao_m in prof:
             p_v = c + B * (x_s * half_w) + N * (y_s * half_t)
             if use_clearance and idx > 0 and p_v.z < 0.062:
-                p_v = base.push_out(p_v, margin=0.0020, max_dist=0.06)
+                p_v = base.push_out(p_v, margin=max(0.0020, clearance * 0.55) + lock_margin_eps, max_dist=0.06)
             ring.append(bm.verts.new(p_v))
             uvr.append((0.5 + 0.45 * x_s, t))
-            aor.append(clamp(ao_m * root_ao, 0.48, 1.0))
+            aor.append(clamp(ao_m * root_ao, 0.44, 1.0))
         rings.append(ring)
         uv_rings.append(uvr)
         ao_rings.append(aor)
@@ -621,7 +720,7 @@ def add_sculpted_lock(
         f.smooth = True
         created.append(f)
 
-    for i in range(samples - 1):
+    for i in range(eff_samples - 1):
         ra, rb = rings[i], rings[i + 1]
         ua, ub = uv_rings[i], uv_rings[i + 1]
         aa, ab = ao_rings[i], ao_rings[i + 1]
@@ -633,17 +732,15 @@ def add_sculpted_lock(
     v_root = bm.verts.new(spine[0] - t_root * min(0.003, thickness * 0.30))
     for k in range(K):
         kn = (k + 1) % K
-        _sf(bm.faces.new((rings[0][k], rings[0][kn], v_root)), [uv_rings[0][k], uv_rings[0][kn], (0.5, 0.0)], [ao_rings[0][k], ao_rings[0][kn], 0.64 * ao_scale])
+        _sf(bm.faces.new((rings[0][k], rings[0][kn], v_root)), [uv_rings[0][k], uv_rings[0][kn], (0.5, 0.0)], [ao_rings[0][k], ao_rings[0][kn], 0.62 * ao_scale])
 
     t_end = (spine[-1] - spine[-2]).normalized()
     v_tip = bm.verts.new(spine[-1] + t_end * tip_ext)
     lr, lu, la = rings[-1], uv_rings[-1], ao_rings[-1]
     if soft_tip:
-        # Extra smooth rounded pre-cap ring so tips look plush & rounded instead of sharp cones
+        # Extra smooth rounded pre-cap ring (0.46 lerp keeps verts well > 1e-4 m apart!)
         pre_c = spine[-1] + t_end * (tip_ext * 0.55)
-        pre_ring = []
-        for rv in lr:
-            pre_ring.append(bm.verts.new(rv.co.lerp(pre_c, 0.58)))
+        pre_ring = [bm.verts.new(rv.co.lerp(pre_c, 0.46)) for rv in lr]
         for k in range(K):
             kn = (k + 1) % K
             _sf(
@@ -662,6 +759,99 @@ def add_sculpted_lock(
             _sf(bm.faces.new((lr[kn], lr[k], v_tip)), [lu[kn], lu[k], (0.5, 1.0)], [la[kn], la[k], clamp(0.88 * ao_scale, 0.50, 1.0)])
 
     _orient_faces_outward(created, bm)
+
+    # Spawn deterministic Method A secondary carved sub-strands & wispy flyaways
+    if not _is_sub and (eff_splits > 0 or eff_wisp):
+        # Symmetry-safe seed based on abs(x), y, z so flip_x mirrors cleanly
+        sym_p = guide_pts[0]
+        seed = (
+            abs(int(round(abs(sym_p.x) * 1000.0))) * 73856093
+            ^ abs(int(round((sym_p.y + 1.0) * 1000.0))) * 19349663
+            ^ abs(int(round((sym_p.z + 1.0) * 1000.0))) * 83492791
+        ) & 0xFFFFFFFF
+        rng = np.random.default_rng(seed)
+
+        dense_orig = [p.copy() for p in guide_pts]
+        if eff_fold > 1e-4 and len(dense_orig) >= 3:
+            dense = _piecewise_fold_spine(dense_orig, 12, eff_fold)
+        else:
+            dense = catmull_rom(dense_orig, 12)
+        dN, dB = _build_spine_frames(dense, out_hint=out_hint)
+
+        if eff_splits > 0:
+            if eff_splits == 1:
+                lat_fracs = [0.0]
+            elif eff_splits == 2:
+                lat_fracs = [-0.34, 0.34]
+            else:
+                lat_fracs = [-0.38, 0.02, 0.38]
+
+            for ci, lf in enumerate(lat_fracs):
+                jitter = float(rng.uniform(-0.06, 0.06))
+                lift_f = hd_rad_lift * float(rng.uniform(0.86, 1.16))
+                w_lat = float(rng.uniform(0.0008, 0.0016))
+                w_rad = float(rng.uniform(0.0004, 0.0009))
+                phase = float(rng.uniform(0.0, 2.0 * math.pi))
+                child_pts: List[Vector] = []
+                for i_d, p_d in enumerate(dense):
+                    td = i_d / float(len(dense) - 1)
+                    lat_env = lerp(0.55, 1.02, math.sin(math.pi * clamp(td * 0.90)))
+                    off_b = (lf + jitter) * width * lat_env
+                    if td > 0.72:
+                        off_b += (1.0 if lf >= 0.0 else -1.0) * 0.0024 * ((td - 0.72) / 0.28)
+                    off_n = thickness * lift_f * (0.45 + 0.55 * math.sin(math.pi * clamp(td * 0.95)))
+                    wave_env = math.sin(math.pi * td) ** 0.85
+                    child_pts.append(
+                        p_d
+                        + dB[i_d] * (off_b + w_lat * wave_env * math.sin(2.0 * math.pi * 1.6 * td + phase))
+                        + dN[i_d] * (off_n + w_rad * wave_env * math.cos(2.0 * math.pi * 1.6 * td + phase))
+                    )
+                sw = clamp(width * float(rng.uniform(0.24, 0.34)), 0.011, 0.026)
+                st = clamp(thickness * float(rng.uniform(0.36, 0.46)), 0.0060, 0.0115)
+                add_sculpted_lock(
+                    bm, uv_layer, base, child_pts,
+                    width=sw, thickness=st, samples=16,
+                    root_w=0.82, root_th=0.40, root_embed=root_embed * 0.85,
+                    taper_start=max(0.50, taper_start - 0.08),
+                    tip_w=0.14, tip_th=0.28, taper_pow=1.05,
+                    crest=crest, flute=max(flute, 0.12), cup=cup,
+                    mid_swell=0.18, tip_ext=0.0032, tip_curl=tip_curl,
+                    soft_tip=False, roll_deg=roll_deg * 0.6,
+                    clearance=clearance + 0.0005, use_clearance=use_clearance,
+                    out_hint=out_hint, ao_scale=ao_scale * (0.94 + 0.06 * (ci % 2)),
+                    flip_x=flip_x, _is_sub=True,
+                )
+
+        if eff_wisp:
+            side = 1.0 if ((seed >> 3) & 1) else -1.0
+            lat_off = side * width * float(rng.uniform(0.20, 0.44))
+            n_off = thickness * max(0.42, hd_rad_lift + 0.16)
+            w_lat = side * float(rng.uniform(0.0014, 0.0026))
+            w_rad = float(rng.uniform(0.0007, 0.0015))
+            phase = float(rng.uniform(0.0, 2.0 * math.pi))
+            wisp_pts: List[Vector] = []
+            for i_d, p_d in enumerate(dense):
+                td = i_d / float(len(dense) - 1)
+                drift = lat_off * lerp(0.52, 1.28, td) + side * 0.0036 * (td ** 2.0)
+                lift = n_off * (0.38 + 0.78 * math.sin(math.pi * clamp(td * 0.92)))
+                wave_env = math.sin(math.pi * td) ** 0.85
+                wisp_pts.append(
+                    p_d
+                    + dB[i_d] * (drift + w_lat * wave_env * math.sin(2.0 * math.pi * 1.9 * td + phase))
+                    + dN[i_d] * (lift + w_rad * wave_env * math.cos(2.0 * math.pi * 1.9 * td + phase))
+                )
+            add_sculpted_lock(
+                bm, uv_layer, base, wisp_pts,
+                width=float(rng.uniform(0.0085, 0.0135)),
+                thickness=float(rng.uniform(0.0046, 0.0068)),
+                samples=15, root_w=0.68, root_th=0.38, root_embed=root_embed * 0.65,
+                taper_start=0.46, tip_w=0.14, tip_th=0.26, taper_pow=1.12,
+                crest=0.20, flute=0.12, cup=0.12,
+                mid_swell=0.14, tip_ext=0.0036, soft_tip=False,
+                clearance=clearance + 0.0010, use_clearance=use_clearance,
+                out_hint=out_hint, ao_scale=1.0, flip_x=flip_x, _is_sub=True,
+            )
+
     return created
 
 
@@ -814,6 +1004,7 @@ def add_gather_stream(
         mid_swell=mid_swell, crest=crest, flute=flute,
         soft_tip=True, fold_tension=fold_tension, roll_deg=roll_deg,
         ao_scale=ao_scale, clearance=clearance,
+        hd_splits=2, hd_wisp=False, hd_rad_lift=0.26,
     )
 
 
@@ -824,8 +1015,8 @@ def add_hair_tie(
     axis_dir: Vector,
     radius: float = 0.022,
     tube_r: float = 0.0068,
-    segs_maj: int = 20,
-    segs_min: int = 8,
+    segs_maj: int = 28,
+    segs_min: int = 12,
     mat_index: int = 1,
 ) -> List[bmesh.types.BMFace]:
     col_layer = _get_col_layer(bm)
@@ -881,7 +1072,7 @@ def add_sculpted_tail(
 ) -> List[bmesh.types.BMFace]:
     """Cohesive sculpted ponytail/twintail: accent tie + core + curved fluted clumps."""
     d = axis_dir.normalized()
-    tie_faces = add_hair_tie(bm, uv_layer, anchor + d * 0.012, d, radius=tie_radius, tube_r=tie_tube_r)
+    tie_faces = add_hair_tie(bm, uv_layer, anchor + d * 0.015, d, radius=tie_radius + 0.0032, tube_r=tie_tube_r + 0.0014)
 
     # Local right vector perpendicular to axis & world up
     ref_up = Vector((0.0, 0.0, 1.0))
@@ -907,6 +1098,7 @@ def add_sculpted_tail(
         tip_w=0.28 if soft_tip else 0.14, crest=crest, flute=flute,
         mid_swell=mid_swell, soft_tip=soft_tip,
         out_hint=d + Vector((0.0, 0.0, 0.3)), clearance=0.005, ao_scale=0.84,
+        hd_splits=0, hd_wisp=False,
     )
 
     for i in range(clump_count):
@@ -932,6 +1124,7 @@ def add_sculpted_tail(
             crest=crest, flute=flute, mid_swell=mid_swell,
             roll_deg=ca * -16.0, soft_tip=soft_tip,
             out_hint=hint, clearance=0.005, ao_scale=1.0,
+            hd_splits=2, hd_wisp=True, hd_rad_lift=0.30,
         )
     return tie_faces
 
@@ -953,7 +1146,7 @@ def add_sculpted_bun(
 ) -> List[bmesh.types.BMFace]:
     """Plush swirled low twin bun (Ref: female_hair3.png) with fluted wraps + accent ring."""
     d = axis_dir.normalized()
-    tie_faces = add_hair_tie(bm, uv_layer, anchor + d * 0.010, d, radius=tie_radius, tube_r=tie_tube_r)
+    tie_faces = add_hair_tie(bm, uv_layer, anchor + d * 0.013, d, radius=tie_radius + 0.0032, tube_r=tie_tube_r + 0.0014)
 
     bun_center = anchor + d * (bun_radius * 0.92)
     ref = Vector((0.0, 0.0, 1.0)) if abs(d.z) < 0.9 else Vector((1.0, 0.0, 0.0))
@@ -994,6 +1187,7 @@ def add_sculpted_bun(
             root_w=0.68, taper_start=0.58, tip_w=0.30,
             crest=crest, flute=flute, mid_swell=mid_swell,
             soft_tip=True, out_hint=out_dir, use_clearance=False, ao_scale=1.0,
+            hd_splits=1, hd_wisp=False, hd_rad_lift=0.22,
         )
     return tie_faces
 
@@ -1112,8 +1306,8 @@ def add_hair_clip(
     b = n.cross(t).normalized()
 
     hl, hw, ht = length * 0.5, width * 0.5, thickness * 0.5
-    # Gently arched 4-segment bar along length so it hugs the head curve smoothly
-    segs = 4
+    # Gently arched 8-segment bar along length so it hugs the head curve smoothly
+    segs = 8
     rings = []
     for i in range(segs + 1):
         u = (i / float(segs)) * 2.0 - 1.0  # -1..+1
@@ -1153,12 +1347,9 @@ def add_hair_clip(
 # ---------------------------------------------------------------------------
 
 def generate_hair_textures_v3(
-    tex_size: int = 1024,
+    tex_size: int = 2048,
 ) -> Tuple[bpy.types.Image, bpy.types.Image, bpy.types.Image]:
-    """Deep velvety charcoal-black with subtle warm espresso undertone matching F4.
-
-    ZERO harsh purple plastic glare — soft combed silky micro-fibers + crisp normal.
-    """
+    """Method A 2048px velvety charcoal-espresso combed fiber PBR maps."""
     alb = bpy.data.images.get("tex_anime_v3_albedo")
     nrm = bpy.data.images.get("tex_anime_v3_normal")
     rgh = bpy.data.images.get("tex_anime_v3_roughness")
@@ -1170,54 +1361,50 @@ def generate_hair_textures_v3(
     v = np.linspace(0.0, 1.0, h, endpoint=False, dtype=np.float32)
     uu, vv = np.meshgrid(u, v)
 
-    # Fine multi-scale combed fibers (medium sub-clumps + silky micro-strands)
-    rng = np.random.default_rng(109)
+    # High-frequency multi-scale combed fibers (Method A HD parity)
+    rng = np.random.default_rng(777)
     macro = np.zeros((h, w), dtype=np.float32)
-    for freq, amp in ((6.0, 0.42), (13.0, 0.32), (23.0, 0.20)):
+    for freq, amp in ((8.0, 0.36), (17.0, 0.32), (31.0, 0.24)):
         ph = float(rng.uniform(0.0, 2.0 * math.pi))
-        wob = 0.006 * np.sin(2.0 * math.pi * vv + ph * 0.3)
+        wob = 0.005 * np.sin(2.0 * math.pi * vv * 1.2 + ph * 0.4)
         macro += amp * np.cos(2.0 * math.pi * (uu + wob) * freq + ph)
     macro = (macro - macro.min()) / max(1e-5, float(macro.max() - macro.min()))
 
     micro = np.zeros((h, w), dtype=np.float32)
-    for freq, amp in ((37.0, 0.30), (67.0, 0.26), (113.0, 0.20), (173.0, 0.14)):
+    for freq, amp in ((53.0, 0.28), (97.0, 0.26), (167.0, 0.22), (263.0, 0.16), (389.0, 0.10)):
         ph = float(rng.uniform(0.0, 2.0 * math.pi))
-        wob = 0.003 * np.sin(2.0 * math.pi * vv * 1.5 + ph * 0.5)
+        wob = 0.0025 * np.sin(2.0 * math.pi * vv * 2.1 + ph * 0.5)
         micro += amp * np.cos(2.0 * math.pi * (uu + wob) * freq + ph)
     micro = (micro - micro.min()) / max(1e-5, float(micro.max() - micro.min()))
 
-    strand = 0.48 * macro + 0.52 * micro
+    strand = 0.44 * macro + 0.56 * micro
 
     edge_dist = np.abs(uu - 0.5) * 2.0
-    edge_ao = 1.0 - 0.11 * (edge_dist ** 2.2)
+    edge_ao = 1.0 - 0.16 * (edge_dist ** 2.0)
 
-    # Root & tip gentle shading (deep velvety natural black like F4)
-    root_dark = 0.76 + 0.24 * np.clip(vv / 0.20, 0.0, 1.0)
-    tip_dark = 1.0 - 0.12 * np.clip((vv - 0.76) / 0.24, 0.0, 1.0)
+    root_dark = 0.72 + 0.28 * np.clip(vv / 0.22, 0.0, 1.0)
+    tip_dark = 1.0 - 0.10 * np.clip((vv - 0.78) / 0.22, 0.0, 1.0)
 
-    # Very subtle silky satin sheen variation along mid-length (NO fake painted white band!)
-    sheen_pos = (vv - (0.38 + 0.015 * np.sin(2.0 * math.pi * uu * 3.0))) / 0.24
-    soft_sheen = np.exp(-(sheen_pos * sheen_pos)) * (0.65 + 0.35 * strand) * (1.0 - 0.22 * edge_dist ** 2.0)
+    sheen_pos = (vv - (0.40 + 0.018 * np.sin(2.0 * math.pi * uu * 4.0))) / 0.22
+    soft_sheen = np.exp(-(sheen_pos * sheen_pos)) * (0.55 + 0.45 * strand) * (1.0 - 0.24 * edge_dist ** 2.0)
 
-    # sRGB ~ #131216 root -> #201E25 mid -> #16141A tip (warm neutral charcoal-espresso!)
-    base_val = (0.088 + 0.044 * strand) * root_dark * tip_dark * edge_ao
+    base_val = (0.078 + 0.056 * strand) * root_dark * tip_dark * edge_ao
     rgba = np.ones((h, w, 4), dtype=np.float32)
-    rgba[:, :, 0] = np.clip(base_val * 1.03 + 0.028 * soft_sheen, 0.036, 0.22)
-    rgba[:, :, 1] = np.clip(base_val * 0.99 + 0.026 * soft_sheen, 0.034, 0.21)
-    rgba[:, :, 2] = np.clip(base_val * 1.05 + 0.030 * soft_sheen, 0.040, 0.23)
+    rgba[:, :, 0] = np.clip(base_val * 1.04 + 0.036 * soft_sheen, 0.030, 0.25)
+    rgba[:, :, 1] = np.clip(base_val * 0.99 + 0.032 * soft_sheen, 0.028, 0.23)
+    rgba[:, :, 2] = np.clip(base_val * 1.06 + 0.038 * soft_sheen, 0.034, 0.26)
 
     alb = bpy.data.images.new("tex_anime_v3_albedo", width=w, height=h, alpha=False)
     alb.colorspace_settings.name = "sRGB"
     alb.pixels.foreach_set(np.ascontiguousarray(rgba).ravel())
     alb.pack()
 
-    # Crisp directional strand normal map (combines macro flutes + micro fibers)
-    height = 0.62 * macro + 0.38 * micro
+    height = 0.54 * macro + 0.46 * micro
     du = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
     dv = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
-    strength = 2.65
+    strength = 4.20
     nx = -du * strength
-    ny = -dv * (strength * 0.08)
+    ny = -dv * (strength * 0.06)
     nz = np.ones_like(nx)
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
     n_rgba = np.ones((h, w, 4), dtype=np.float32)
@@ -1230,8 +1417,7 @@ def generate_hair_textures_v3(
     nrm.pixels.foreach_set(np.ascontiguousarray(n_rgba).ravel())
     nrm.pack()
 
-    # Calibrated F4 velvety satin roughness (0.45 - 0.58)
-    rough = np.clip(0.56 - 0.09 * soft_sheen - 0.05 * strand, 0.44, 0.58)
+    rough = np.clip(0.54 - 0.12 * soft_sheen - 0.07 * strand, 0.38, 0.55)
     r_rgba = np.ones((h, w, 4), dtype=np.float32)
     r_rgba[:, :, 0] = rough
     r_rgba[:, :, 1] = rough
@@ -1287,14 +1473,14 @@ def create_hair_material_v3(name: str = "mat_hair") -> bpy.types.Material:
     t_nrm.image = nrm_img
     t_nrm.location = (-440, -460)
     nm = nt.nodes.new("ShaderNodeNormalMap")
-    nm.inputs["Strength"].default_value = 0.38
+    nm.inputs["Strength"].default_value = 0.54
     nm.location = (-120, -460)
     nt.links.new(t_nrm.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
 
     bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.26
+        bsdf.inputs["Specular IOR Level"].default_value = 0.30
     if "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = 0.0
     return mat
@@ -1321,7 +1507,7 @@ def finalize_sculpted_mesh(
     base: Base,
     mat_name: str = "mat_hair",
 ) -> Tuple[bpy.types.Object, dict]:
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    # Skip cross-lock remove_doubles: every shell/lock/tie is closed & manifold by construction
     bm.edges.ensure_lookup_table()
     bm.verts.ensure_lookup_table()
 

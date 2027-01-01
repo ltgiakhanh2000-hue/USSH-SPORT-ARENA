@@ -286,6 +286,7 @@ def build_m01_crop_textured(base: Base):
             crest=0.26, flute=0.065, mid_swell=0.26,
             taper_start=0.52, tip_w=tw, tip_th=0.24,
             soft_tip=False, tip_ext=0.0034, tip_curl=curl, clearance=0.0044,
+            hd_splits=2, hd_wisp=True,
         )
 
     # Row 2 — Mid-Crown Shingled Lifted Layer (5 broad puffy tufts riding proud above Row 1!)
@@ -304,6 +305,7 @@ def build_m01_crop_textured(base: Base):
             crest=0.27, flute=0.065, mid_swell=0.28,
             taper_start=0.52, tip_w=0.10, tip_th=0.24,
             soft_tip=False, tip_ext=0.0036, tip_curl=curl, clearance=0.0044,
+            hd_splits=2, hd_wisp=False,
         )
 
     # Row 3 — Rear-Crown Swept-Up Accents (3 broad tapered tufts flowing back!)
@@ -465,10 +467,10 @@ def build_m04_middle_part_comma(base: Base):
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
 
-    # Recessed front hairline hides the cap rim cleanly behind the -14° lifted part roots,
-    # while keeping the exact measured snug ear-rim & nape contour unchanged.
+    # Smoothed forehead hairline eliminates the jagged rim notch at the center part
     m4_hairline = [
-        (0, 0.062),
+        (0, 0.060),
+        (12, 0.059),
         (26, 0.056),
         *PIXAR_SNUG_EAR_HAIRLINE[2:],
     ]
@@ -477,7 +479,7 @@ def build_m04_middle_part_comma(base: Base):
     build_pixar_tapered_shell(
         bm, uv, base, m4_hairline, part_az=-14.0,
         crown_loft=0.026, side_loft=0.010, back_loft=0.017,
-        part_depth=0.0020, flute_count=16, flute_amp=0.0007,
+        part_depth=0.0020, flute_count=30, flute_amp=0.0012,
     )
     add_pixar_sideburns(bm, uv, base, add_rear_rim=True)
     _snug_side_wraps(bm, uv, base, loft_top=0.026, loft_low=0.020, flute=0.05)

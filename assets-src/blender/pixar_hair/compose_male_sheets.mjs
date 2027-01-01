@@ -213,15 +213,15 @@ async function renderSheet(browser, items, outName, title, subtitle, withRef) {
       <p>${subtitle}</p>
     </div>
     <div class="header-tags">
-      <span class="htag accent">Snug Ear Rim az 73–81°</span>
-      <span class="htag ok">Full Back Flow Carpet</span>
+      <span class="htag accent">Method A · HD Multi-Strand v5.0</span>
+      <span class="htag ok">24-Vert 5-Ridge + Splits · 2048px</span>
       <span class="htag">Production GLB Verified</span>
     </div>
   </div>
   ${rowsHtml}
   <div class="footer">
     <span>Production: apps/web/public/assets/models/hairs/ · assets-src/blender/scenes/hairs/ · assets-src/blender/pixar_hair/</span>
-    <span>Blender 5.3.1 Cycles AgX · POSE Mode hair_socket · Velvety Charcoal-Espresso PBR</span>
+    <span>Blender 5.3.1 Cycles AgX · Method A HD Multi-Strand v5.0 · POSE Mode hair_socket · 2048px Fiber PBR</span>
   </div>
 </body>
 </html>`;
@@ -249,8 +249,8 @@ if (newItems.length) {
     browser,
     newItems,
     "sheet_male_pixar_new_4.png",
-    "Bộ 4 Kiểu Tóc Nam Pixar Mới (M1–M4) — Từ HinhMau_Toc/male_hair_1..4.png",
-    "Flow-First · Tóc mai ôm sát viền tai (az 73–81°) · Mái dài kín hõm đầu · Trải sóng liền mạch đỉnh → gáy",
+    "Bộ 4 Kiểu Tóc Nam HD Multi-Strand v5.0 (M1–M4) — Từ HinhMau_Toc/male_hair_1..4.png",
+    "Method A (24-vert 5-ridge + split sub-strands + wispy flyaways) · Ôm sát viền tai (az 73–81°) · Mái dài kín hõm đầu · Trải sóng liền mạch đỉnh → gáy",
     true
   );
 }
@@ -259,8 +259,8 @@ if (promItems.length) {
     browser,
     promItems,
     "sheet_male_pixar_p1_p3.png",
-    "Bộ 3 Kiểu Tóc Nam Pixar Đã Duyệt & Nâng Cấp (P1–P3)",
-    "Thay thế tóc nam cũ · Bịt kín lưng đầu bằng sóng dài đỉnh → gáy · Tóc mai ôm sát viền tai · Mái dài kín cap",
+    "Bộ 3 Kiểu Tóc Nam HD Multi-Strand v5.0 Đã Duyệt (P1–P3)",
+    "Method A (24-vert 5-ridge + splits + 2048px PBR) · Bịt kín lưng đầu bằng sóng dài đỉnh → gáy · Tóc mai ôm sát viền tai · Mái dài kín cap",
     false
   );
 }

@@ -1,0 +1,36 @@
+{
+    "hairs":  [
+                  {
+                      "code":  "F4",
+                      "slug":  "hair_free_04_long_wavy_girl",
+                      "label":  "Tóc nữ dài uốn sóng (Tối ưu v5)",
+                      "target":  "female",
+                      "tris":  10124,
+                      "glb_kb":  813.6,
+                      "materials":  [
+                                        "mat_hair"
+                                    ],
+                      "source":  "long-female-hairstyle.glb"
+                  }
+              ],
+    "heads":  [
+                  {
+                      "code":  "HD1",
+                      "slug":  "head_anime_boy_hairless",
+                      "label":  "Đầu nam anime (Thiết kế lại khối sọ chuẩn v4)",
+                      "tris":  14188,
+                      "glb_kb":  1706.8,
+                      "open_scalp_edges":  0,
+                      "source":  "anime-boy-head-bust.glb"
+                  },
+                  {
+                      "code":  "HD2",
+                      "slug":  "head_anime_mannequin_hairless",
+                      "label":  "Đầu mannequin trơn (Thiết kế lại khối sọ chuẩn v4)",
+                      "tris":  6866,
+                      "glb_kb":  1896.2,
+                      "open_scalp_edges":  0,
+                      "source":  "anime-boy-spiky-hairstyle.glb"
+                  }
+              ]
+}
