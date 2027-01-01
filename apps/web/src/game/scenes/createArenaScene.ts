@@ -22,7 +22,8 @@ import { createThirdPersonCamera } from "../camera";
 import {
   DEFAULT_APPEARANCE,
   createCampusNpcs,
-  createPackAvatar,
+  createRiggedAvatar,
+  ensureDaylightPbrEnvironment,
   type CharacterAppearance,
 } from "../characters";
 import { createPlayerController, type PlayerActivityMode } from "../controls";
@@ -1172,7 +1173,9 @@ export function createArenaScene(
   const spawnPoint = TOUR_POINTS[0];
   const initialPos = new Vector3(spawnPoint.position.x, spawnPoint.position.y, spawnPoint.position.z);
 
-  const playerAvatar = createPackAvatar(scene, {
+  ensureDaylightPbrEnvironment(scene);
+
+  const playerAvatar = createRiggedAvatar(scene, {
     name: "playerAvatar",
     appearance: initialAppearance,
     scale: 1.0,

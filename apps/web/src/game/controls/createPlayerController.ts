@@ -6,7 +6,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import type { EmoteId } from "../scenes/arenaLayout";
-import type { AvatarAnimState, PackAvatarHandle } from "../characters";
+import type { AvatarAnimState, RiggedAvatarHandle } from "../characters";
 
 export type PlayerActivityMode = "free" | "sit" | "pullup" | "cycling";
 
@@ -33,7 +33,7 @@ export interface PlayerControllerHandle {
 export function createPlayerController(
   scene: Scene,
   camera: ArcRotateCamera,
-  avatar: PackAvatarHandle,
+  avatar: RiggedAvatarHandle,
   initialPos: Vector3,
   initialYaw: number
 ): PlayerControllerHandle {

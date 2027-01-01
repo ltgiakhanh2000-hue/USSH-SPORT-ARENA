@@ -1,6 +1,8 @@
 export {
   BODY_OPTIONS,
   DEFAULT_APPEARANCE,
+  DEFAULT_HAIR_BY_GENDER,
+  GENDER_OPTIONS,
   HAIR_COLORS,
   HAIR_OPTIONS,
   SKIN_TONES,
@@ -10,16 +12,19 @@ export {
   type BodyOption,
   type BodyUniformId,
   type CharacterAppearance,
+  type CharacterGender,
   type ColorSwatch,
+  type GenderOption,
   type HairOption,
   type HairStyleId,
 } from "./characterCustomization";
 export {
-  createPackAvatar,
+  createRiggedAvatar,
+  ensureDaylightPbrEnvironment,
   type AvatarAnimState,
-  type PackAvatarHandle,
-  type PackAvatarOptions,
-} from "./createPackAvatar";
+  type RiggedAvatarHandle,
+  type RiggedAvatarOptions,
+} from "./createRiggedAvatar";
 export {
   createCampusNpcs,
   type CampusNpc,

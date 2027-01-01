@@ -2,14 +2,14 @@ import { Scene } from "@babylonjs/core";
 import type { InteractableItem } from "../scenes/arenaLayout";
 import type { CharacterAppearance } from "./characterCustomization";
 import {
-  createPackAvatar,
+  createRiggedAvatar,
   type AvatarAnimState,
-  type PackAvatarHandle,
-} from "./createPackAvatar";
+  type RiggedAvatarHandle,
+} from "./createRiggedAvatar";
 
 export interface CampusNpc {
   id: string;
-  avatar: PackAvatarHandle;
+  avatar: RiggedAvatarHandle;
   anim: AvatarAnimState;
 }
 
@@ -37,11 +37,17 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       role: "CLB Sinh viên USSH",
       position: { x: 4.8, y: 0.0, z: 30.2 },
       yaw: 0.35,
-      appearance: { bodyId: "Than_A", hairId: "Toc_f3", skinHex: "#fce0cd", hairHex: "#4a2e20" },
+      appearance: {
+        gender: "female",
+        bodyId: "polo_blue_collar",
+        hairId: "hair_f01_side_tucked_silky",
+        skinHex: "#fce0cd",
+        hairHex: "#26222c",
+      },
       anim: "wave",
       dialogue: [
         "Chào mừng bạn đến với Nhà thi đấu đa năng USSH!",
-        "Bấm nút [Nhân vật (U)] ở góc trên phải để tùy chỉnh kiểu áo, 14 kiểu tóc, màu tóc và màu da với mô hình xem trước 3D trực tiếp.",
+        "Bấm nút [Nhân vật (U)] ở góc trên phải để chọn Nam/Nữ, 3 mẫu đồng phục VNU-HCM, 12 kiểu tóc rời, màu tóc và màu da trên mô hình có khung xương 3D mới.",
         "Lối vào trung tâm đã mở hoàn toàn dưới mái che xanh biển trong suốt — cứ đi thẳng vào tham quan nhé!",
       ],
     },
@@ -51,7 +57,13 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       role: "Ban quản lý sân",
       position: { x: 2.9, y: 0.75, z: 16.2 },
       yaw: -0.9,
-      appearance: { bodyId: "Than_C", hairId: "Toc_m5", skinHex: "#e6b38a", hairHex: "#241e1c" },
+      appearance: {
+        gender: "male",
+        bodyId: "pe_navy",
+        hairId: "hair_m04_middle_part_comma",
+        skinHex: "#e6b38a",
+        hairHex: "#26222c",
+      },
       anim: "idle",
       dialogue: [
         "Đây là hành lang mở dẫn thẳng vào sân thi đấu đa năng; WC Nam và WC Nữ đã chuyển ra hai bên tường mặt tiền.",
@@ -64,7 +76,13 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       role: "Đội tuyển USSH",
       position: { x: -8.5, y: 0.75, z: 1.5 },
       yaw: 1.4,
-      appearance: { bodyId: "Than_C", hairId: "Toc_m3", skinHex: "#cf976b", hairHex: "#241e1c" },
+      appearance: {
+        gender: "male",
+        bodyId: "pe_navy",
+        hairId: "hair_m01_crop_textured",
+        skinHex: "#cf976b",
+        hairHex: "#26222c",
+      },
       anim: "clap",
       dialogue: [
         "Giàn thép đã được bố trí đối xứng 6 khung, không còn che khuất bảng 'Tự tôi ngày nào cũng tập - Hồ Chí Minh' nữa!",
@@ -78,7 +96,13 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       // Exact seat pan position of Red VIP Row 5 (ry = 4.38 + 0.14 = 4.52, z = 13.89, x = 1.34)
       position: { x: 1.34, y: 4.52, z: 13.89 },
       yaw: Math.PI,
-      appearance: { bodyId: "Than_B", hairId: "Toc_f2", skinHex: "#f5caa4", hairHex: "#7a4a2a" },
+      appearance: {
+        gender: "female",
+        bodyId: "polo_white_collar",
+        hairId: "hair_free_04_long_wavy_girl",
+        skinHex: "#f5caa4",
+        hairHex: "#4a2e20",
+      },
       anim: "sit",
       dialogue: [
         "Ngồi trên ghế đỏ VIP nhìn xuống toàn cảnh sân đấu cực kỳ thoáng và chân thực luôn!",
@@ -92,7 +116,13 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       // Exact seat pan position of Blue Wing Row 3 (ry = 3.34 + 0.14 = 3.48, z = 12.17, x = -10.24)
       position: { x: -10.24, y: 3.48, z: 12.17 },
       yaw: Math.PI,
-      appearance: { bodyId: "Than_A", hairId: "Toc_m2", skinHex: "#e6b38a", hairHex: "#24385c" },
+      appearance: {
+        gender: "male",
+        bodyId: "polo_blue_collar",
+        hairId: "hair_m02_wavy_comma_perm",
+        skinHex: "#e6b38a",
+        hairHex: "#24385c",
+      },
       anim: "sit",
       dialogue: [
         "Cầu thang lên khán đài đã bỏ lan can phía ghế để mình đi thẳng vào từng dãy ghế xanh dương rất tiện!",
@@ -106,7 +136,13 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
       // TRUE LEFT side (+X when facing the arena front!)
       position: { x: 27.6, y: 0.75, z: 6.2 },
       yaw: -2.2,
-      appearance: { bodyId: "Than_B", hairId: "Toc_f7", skinHex: "#f5caa4", hairHex: "#4a2e20" },
+      appearance: {
+        gender: "female",
+        bodyId: "polo_white_collar",
+        hairId: "hair_f04_half_up_layered",
+        skinHex: "#f5caa4",
+        hairHex: "#26222c",
+      },
       anim: "dance_apple",
       dialogue: [
         "Sân cầu lông ngoài trời và cầu thang cong đã được đặt đúng bên trái nhà thi đấu theo ảnh thực tế rồi!",
@@ -119,7 +155,7 @@ export function createCampusNpcs(scene: Scene): CreateCampusNpcsResult {
   const interactables: InteractableItem[] = [];
 
   for (const s of specs) {
-    const avatar = createPackAvatar(scene, {
+    const avatar = createRiggedAvatar(scene, {
       name: s.id,
       appearance: s.appearance,
       nametag: s.name.split(" (")[0],

@@ -157,6 +157,114 @@ function renderPoloHtml() {
   </script></body></html>`;
 }
 
+function renderPoloWhiteHtml() {
+  // White VNU-HCM polo matching HinhanhgameUSSH/dongphuc-ao2.jpg with real logo_vnu.png
+  // and minimalist subtle diagonal side accents.
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;padding:0;width:1024px;height:1024px;overflow:hidden;background:#F6F8FB;}
+  </style></head><body><canvas id="c" width="1024" height="1024"></canvas><script>
+  window.__ready = (async () => {
+    const ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#F6F8FB';
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    // Subtle cotton pique micro-weave
+    ctx.fillStyle = 'rgba(28, 52, 92, 0.015)';
+    for (let y = 0; y < 1024; y += 6) {
+      for (let x = ((y / 6) % 2) * 3; x < 1024; x += 6) ctx.fillRect(x, y, 2, 2);
+    }
+
+    // ---- LEFT HALF (0..512): FRONT TORSO ----
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, 512, 1024); ctx.clip();
+
+    const fg = ctx.createLinearGradient(0, 0, 512, 0);
+    fg.addColorStop(0.0, 'rgba(110,130,170,0.06)');
+    fg.addColorStop(0.22, 'rgba(110,130,170,0)');
+    fg.addColorStop(0.78, 'rgba(110,130,170,0)');
+    fg.addColorStop(1.0, 'rgba(110,130,170,0.06)');
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, 512, 1024);
+
+    // Crisp double-stitch hem along bottom edge
+    ctx.strokeStyle = 'rgba(110,126,154,0.26)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(0, 980); ctx.lineTo(512, 980); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 994); ctx.lineTo(512, 994); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Subtle minimalist diagonal side accents (light sky & soft navy-slate)
+    ctx.fillStyle = 'rgba(30, 165, 228, 0.72)';
+    for (let i = 0; i < 3; i++) {
+      const y0 = 860 - i * 56;
+      const t = 18 - i * 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.lineTo(0, y0 - t);
+      ctx.lineTo(138 - i * 24, y0 - 110 - t);
+      ctx.lineTo(138 - i * 24, y0 - 110);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(21, 42, 77, 0.55)';
+    for (let i = 0; i < 2; i++) {
+      const y0 = 900 - i * 52;
+      const t = 14 - i * 2;
+      ctx.beginPath();
+      ctx.moveTo(516, y0);
+      ctx.lineTo(516, y0 - t);
+      ctx.lineTo(392 + i * 24, y0 - 104 - t);
+      ctx.lineTo(392 + i * 24, y0 - 104);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // REAL VNU-HCM logo on wearer's LEFT chest (viewer right)
+    const logoImg = new Image();
+    logoImg.src = ${JSON.stringify(logoWhiteDataUri)};
+    await new Promise((res, rej) => { logoImg.onload = res; logoImg.onerror = rej; });
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.filter = 'contrast(1.26) saturate(1.20)';
+    const lw = 136;
+    const lh = lw * (logoImg.naturalHeight / logoImg.naturalWidth);
+    ctx.drawImage(logoImg, 274, 276, lw, lh);
+    ctx.restore();
+    ctx.restore();
+
+    // ---- RIGHT HALF (512..1024): BACK TORSO ----
+    ctx.save();
+    ctx.beginPath(); ctx.rect(512, 0, 512, 1024); ctx.clip();
+    const bg = ctx.createLinearGradient(512, 0, 1024, 0);
+    bg.addColorStop(0.0, 'rgba(110,130,170,0.06)');
+    bg.addColorStop(0.22, 'rgba(110,130,170,0)');
+    bg.addColorStop(0.78, 'rgba(110,130,170,0)');
+    bg.addColorStop(1.0, 'rgba(110,130,170,0.06)');
+    ctx.fillStyle = bg; ctx.fillRect(512, 0, 512, 1024);
+
+    ctx.strokeStyle = 'rgba(110,126,154,0.26)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath(); ctx.moveTo(512, 980); ctx.lineTo(1024, 980); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(512, 994); ctx.lineTo(1024, 994); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#152A4D';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 36px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('ĐẠI HỌC QUỐC GIA', 768, 286);
+    ctx.font = '800 32px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('TP. HỒ CHÍ MINH', 768, 338);
+    ctx.fillStyle = '#2B74C7';
+    ctx.fillRect(684, 370, 168, 5);
+    ctx.fillStyle = '#1EA5E4';
+    ctx.fillRect(732, 380, 72, 4);
+    ctx.restore();
+  })();
+  </script></body></html>`;
+}
+
 function renderPeNavyHtml() {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     html,body{margin:0;padding:0;width:1024px;height:1024px;overflow:hidden;background:#1A2233;}
@@ -447,6 +555,46 @@ function renderAccentAtlasHtml() {
   </script></body></html>`;
 }
 
+function renderAccentWhiteHtml() {
+  // Clean white collar trim with crisp thin USSH blue + sky teal border
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;padding:0;width:512px;height:512px;overflow:hidden;background:#F5F7FA;}
+  </style></head><body><canvas id="c" width="512" height="512"></canvas><script>
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.fillStyle = '#F5F7FA';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = 'rgba(28,52,92,0.025)';
+  for (let y = 0; y < 256; y += 6) ctx.fillRect(0, y, 256, 2);
+  ctx.fillStyle = '#1EA5E4'; ctx.fillRect(0, 224, 256, 10);
+  ctx.fillStyle = '#2B74C7'; ctx.fillRect(0, 234, 256, 12);
+  ctx.fillStyle = '#F5F7FA'; ctx.fillRect(0, 246, 256, 10);
+
+  ctx.fillStyle = '#1EA5E4'; ctx.fillRect(256, 0, 256, 256);
+  ctx.fillStyle = '#F5F7FA'; ctx.fillRect(0, 256, 256, 256);
+  ctx.fillStyle = '#1A2B4C'; ctx.fillRect(256, 256, 256, 256);
+  </script></body></html>`;
+}
+
+function renderAccentNavyHtml() {
+  // Sporty navy collar trim with white + sky teal edge for PE Navy uniform
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;padding:0;width:512px;height:512px;overflow:hidden;background:#1A2233;}
+  </style></head><body><canvas id="c" width="512" height="512"></canvas><script>
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.fillStyle = '#1A2233';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let y = 0; y < 256; y += 6) ctx.fillRect(0, y, 256, 2);
+  ctx.fillStyle = '#F5F7FA'; ctx.fillRect(0, 220, 256, 10);
+  ctx.fillStyle = '#1EA5E4'; ctx.fillRect(0, 230, 256, 12);
+  ctx.fillStyle = '#1A2233'; ctx.fillRect(0, 242, 256, 14);
+
+  ctx.fillStyle = '#1EA5E4'; ctx.fillRect(256, 0, 256, 256);
+  ctx.fillStyle = '#F5F7FA'; ctx.fillRect(0, 256, 256, 256);
+  ctx.fillStyle = '#1A2B4C'; ctx.fillRect(256, 256, 256, 256);
+  </script></body></html>`;
+}
+
 function renderShoesAtlasHtml() {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     html,body{margin:0;padding:0;width:512px;height:512px;overflow:hidden;background:#F3F5F8;}
@@ -486,12 +634,15 @@ async function main() {
   });
   const jobs = [
     { name: "tex_polo_blue_collar.png", w: 1024, h: 1024, html: renderPoloHtml(), waitReady: true },
+    { name: "tex_polo_white_collar.png", w: 1024, h: 1024, html: renderPoloWhiteHtml(), waitReady: true },
     { name: "tex_pe_navy.png", w: 1024, h: 1024, html: renderPeNavyHtml(), waitReady: true },
     { name: "tex_pants_navy.png", w: 1024, h: 1024, html: renderPantsHtml(), waitReady: false },
     { name: "tex_eye_iris.png", w: 512, h: 512, html: renderEyeHtml(), waitReady: false },
     { name: "tex_skin_male.png", w: 1024, h: 1024, html: renderSkinHtml(false), waitReady: false },
     { name: "tex_skin_female.png", w: 1024, h: 1024, html: renderSkinHtml(true), waitReady: false },
     { name: "tex_accent_atlas.png", w: 512, h: 512, html: renderAccentAtlasHtml(), waitReady: false },
+    { name: "tex_accent_white.png", w: 512, h: 512, html: renderAccentWhiteHtml(), waitReady: false },
+    { name: "tex_accent_navy.png", w: 512, h: 512, html: renderAccentNavyHtml(), waitReady: false },
     { name: "tex_shoes_atlas.png", w: 512, h: 512, html: renderShoesAtlasHtml(), waitReady: false },
   ];
   try {
